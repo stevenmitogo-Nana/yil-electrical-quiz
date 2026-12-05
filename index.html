@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2230">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YIL Quiz">
+<meta name="description" content="Practice questions for BS 7671, Building Regs, GN3 inspection & testing and PAT – works offline">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>YIL Electrical Quiz</title>
+<style>
+:root{--c:#1b2230;--c2:#b38600;--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#5d6470;--line:#e2e5ea;--g:#1f9d55;--a:#d98a00;--r:#d23c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1014;--card:#181b21;--ink:#eef0f3;--mute:#9aa2ad;--line:#2a2f37}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:var(--c);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:34px;height:34px;border-radius:9px}header h1{font-size:19px;margin:0;flex:1}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card h2{font-size:18px;margin:0 0 8px}.help{color:var(--mute);font-size:14.5px;margin:4px 0 10px}.center{text-align:center}.sub{color:var(--mute);font-size:13px;display:block}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px system-ui,sans-serif;border-radius:12px;padding:12px 14px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}.btn.wide{display:block;width:100%;margin:8px 0}.btn:disabled{opacity:.45}.btn.ghost{background:none;border:none;color:var(--mute)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row .btn{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+label{font-size:14px;color:var(--mute)}select,input[type=number],input[type=text],input[type=date],input[type=time],textarea{display:block;width:100%;margin-top:4px;font:16px system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 12px system-ui,sans-serif;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button span{font-size:22px}nav button.on{color:var(--c2)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.g{color:var(--g)}.a{color:var(--a)}.r{color:var(--r)}
+.qr{width:220px;max-width:70%;background:#fff;padding:10px;border-radius:12px}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.big{font-size:26px;font-weight:800}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;min-height:120px}
+.tile .ti{font-size:26px}.tile b{font-size:15px;line-height:1.25}.tile .meta{font-size:12.5px;color:var(--mute);margin-top:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:600 14px system-ui,sans-serif;color:var(--ink);background:var(--card);cursor:pointer}
+.chip input{width:18px;height:18px;accent-color:var(--c)}.chip.on{background:var(--c);color:#fff;border-color:var(--c)}
+.qbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin:4px 2px 8px}.qbar .tg{font-size:13px;color:var(--mute);font-weight:600}
+.clock{background:var(--c);color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.prog{height:6px;background:var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}.prog i{display:block;height:100%;background:#f5c400}
+.qn{font-size:17.5px;font-weight:650;margin:2px 0 12px;line-height:1.4}
+.opts{display:grid;gap:8px}.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:16px/1.35 system-ui,sans-serif;cursor:pointer}
+.opt .L{flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:13px}
+.opt.picked{border-color:var(--c)}.opt.picked .L{background:var(--c);color:#fff}
+.opt.right{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--card))}.opt.right .L{background:var(--g);color:#fff}
+.opt.wrong{border-color:var(--r);background:color-mix(in srgb,var(--r) 10%,var(--card))}.opt.wrong .L{background:var(--r);color:#fff}
+.fb{margin-top:12px;padding:12px;border-radius:12px;font-size:15px}.fb.ok{background:color-mix(in srgb,var(--g) 12%,transparent)}.fb.no{background:color-mix(in srgb,var(--r) 10%,transparent)}
+.ref{font-size:13.5px;color:var(--mute);margin-top:6px}
+.nav{margin:6px 0}.dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.dot{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px system-ui;cursor:pointer}.dot.done{background:color-mix(in srgb,var(--c) 18%,var(--card))}.dot.cur{outline:2px solid #f5c400}
+.score{font-size:56px;font-weight:900}.score.g{color:var(--g)}.score.a{color:var(--a)}.score.r{color:var(--r)}
+.rv.ok{border-left:5px solid var(--g)}.rv.no{border-left:5px solid var(--r)}.rv .you{color:var(--r);margin:0}.rv .cor{margin:4px 0}.rv .exp{font-size:14.5px;color:var(--mute);margin:4px 0}
+.flash{display:flex;flex-direction:column;justify-content:center;gap:12px;width:100%;min-height:300px;border:2px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:24px;font:inherit;text-align:center;cursor:pointer;margin:6px 0}
+.flash.back{border-color:#f5c400;background:color-mix(in srgb,#f5c400 10%,var(--card))}.flash .ans{font-size:22px}.flash .exp{color:var(--mute)}
+.bar{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center;font-size:14px;margin:8px 0}.track{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;border-radius:6px}
+.track i.g{background:var(--g)}.track i.a{background:var(--a)}.track i.r{background:var(--r)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:16px}.spark .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10.5px;color:var(--mute)}
+.spark .col i{width:100%;border-radius:4px 4px 0 0}.spark i.g{background:var(--g)}.spark i.a{background:var(--a)}.spark i.r{background:var(--r)}
+.hrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+</style></head>
+<body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
+<main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="stats"><span>📊</span>Scores</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
+<script>// Question bank. Q(topic, question, [CORRECT, wrong, wrong, wrong], explanation, where-to-look)
+const TOPICS={
+ bs:{n:'Wiring Regs (BS 7671)',i:'📕',d:'18th Edition, the orange book'},
+ br:{n:'Building Regulations',i:'🏠',d:'Part P and the other Parts'},
+ fit:{n:'Fundamental I&T',i:'🔧',d:'Safe isolation, instruments, test methods'},
+ iv:{n:'Initial Verification',i:'✅',d:'New work, EIC, GN3'},
+ pi:{n:'Periodic (EICR)',i:'📋',d:'Condition reports and codes'},
+ pat:{n:'PAT (Code of Practice)',i:'🔌',d:'In-service inspection & testing'},
+ calc:{n:'Formulas & calculations',i:'🧮',d:'New numbers every time'}
+};
+const QB=[];
+function Q(t,q,o,e,r){QB.push({t,q,o,e,r:r||''})}
+
+// ---------- BS 7671 ----------
+Q('bs','What is the maximum disconnection time for a 230 V final circuit (up to 63 A with sockets, or up to 32 A fixed) in a TN system?',['0.4 s','0.2 s','1 s','5 s'],'Table 41.1: TN system, 230 V, final circuits – 0.4 s.','Reg 411.3.2.2 and Table 41.1');
+Q('bs','What is the maximum disconnection time for a 230 V final circuit in a TT system?',['0.2 s','0.4 s','1 s','5 s'],'Table 41.1: TT system, 230 V – 0.2 s.','Table 41.1');
+Q('bs','What is the maximum disconnection time for a distribution circuit in a TN system?',['5 s','1 s','0.4 s','0.2 s'],'Distribution circuits (and final circuits above 63 A/32 A) in TN systems: 5 s.','Reg 411.3.2.3');
+Q('bs','Socket-outlets rated up to 32 A must normally have additional protection by an RCD of:',['30 mA','100 mA','300 mA','10 mA'],'Additional protection by an RCD with rated residual operating current not exceeding 30 mA.','Reg 411.3.3');
+Q('bs','In domestic premises, AC final circuits supplying luminaires must have:',['30 mA RCD additional protection','A 100 mA time-delayed RCD','An AFDD only','No extra protection'],'Since the 18th Edition, lighting circuits in domestic premises need 30 mA RCD protection.','Reg 411.3.4');
+Q('bs','A cable is concealed in a wall at a depth of less than 50 mm and is not mechanically protected. It must be:',['In a safe zone AND protected by a 30 mA RCD','In a safe zone only','Run diagonally','Protected by a 100 mA RCD'],'Cables under 50 mm deep without earthed metal protection must be in the prescribed zones and, unless an exception applies, have 30 mA RCD protection.','Reg 522.6.202 and 522.6.203');
+Q('bs','How far from the top of a wall (or the angle of two walls) does the safe zone extend?',['150 mm','100 mm','200 mm','300 mm'],'Safe zones: within 150 mm of the top of a wall or the angle formed by two walls, or in line with an accessory.','Reg 522.6.202');
+Q('bs','Which Part of BS 7671 contains the definitions?',['Part 2','Part 1','Part 6','Part 7'],'Part 2 is Definitions. Part 6 is Inspection and testing, Part 7 is Special installations or locations.','Part 2');
+Q('bs','Which Part of BS 7671 covers inspection and testing?',['Part 6','Part 4','Part 5','Part 7'],'Part 6: Chapter 64 initial verification, Chapter 65 periodic inspection and testing.','Part 6');
+Q('bs','Special installations or locations (bathrooms, pools, construction sites…) are in:',['Part 7','Part 3','Part 5','Appendix 4'],'Part 7, e.g. Section 701 bathrooms, 702 swimming pools, 704 construction sites, 722 EV charging.','Part 7');
+Q('bs','Section 701 of BS 7671 covers:',['Locations containing a bath or shower','Swimming pools','Construction sites','Solar PV'],'701 = bath/shower rooms. 702 = swimming pools, 704 = construction sites, 712 = solar PV.','Section 701');
+Q('bs','Section 722 of BS 7671 covers:',['Electric vehicle charging installations','Marinas','Caravan parks','Exhibitions'],'722 = EV charging. 709 = marinas, 708 = caravan parks, 711 = exhibitions.','Section 722');
+Q('bs','Section 704 of BS 7671 covers:',['Construction and demolition site installations','Agricultural premises','Medical locations','Saunas'],'704 = construction sites. 705 = agricultural, 710 = medical, 703 = saunas.','Section 704');
+Q('bs','Current-carrying capacity and voltage drop tables are in:',['Appendix 4','Appendix 3','Appendix 6','Part 2'],'Appendix 4 has the cable tables (current ratings and mV/A/m). Appendix 3 has the time/current curves.','Appendix 4');
+Q('bs','Time/current characteristics of protective devices (and max Zs on the graphs) are in:',['Appendix 3','Appendix 4','Appendix 1','Appendix 6'],'Appendix 3 = time/current curves for fuses, MCBs and RCBOs.','Appendix 3');
+Q('bs','Model forms for certification and reporting (EIC, MEIWC, EICR) are in:',['Appendix 6','Appendix 4','Appendix 15','Part 6 Chapter 61'],'Appendix 6 contains the model forms.','Appendix 6');
+Q('bs','The maximum Zs for a 32 A Type B MCB (0.4 s, Cmin 0.95) in Table 41.3 is:',['1.37 Ω','1.09 Ω','0.68 Ω','2.73 Ω'],'Table 41.3: B32 = 1.37 Ω. (B40 = 1.09 Ω, C32 = 0.68 Ω, B16 = 2.73 Ω.)','Table 41.3');
+Q('bs','The maximum Zs for a 16 A Type B MCB in Table 41.3 is:',['2.73 Ω','1.37 Ω','4.37 Ω','2.19 Ω'],'Table 41.3: B16 = 2.73 Ω. B20 = 2.19 Ω, B10 = 4.37 Ω.','Table 41.3');
+Q('bs','The maximum Zs for a 6 A Type B MCB in Table 41.3 is:',['7.28 Ω','4.37 Ω','2.73 Ω','11.5 Ω'],'Table 41.3: B6 = 7.28 Ω.','Table 41.3');
+Q('bs','The maximum Zs for a 32 A Type C MCB in Table 41.3 is:',['0.68 Ω','1.37 Ω','0.34 Ω','1.09 Ω'],'Type C trips at 5–10 × In, so its max Zs is about half of Type B: C32 = 0.68 Ω.','Table 41.3');
+Q('bs','Type B MCBs trip instantly at:',['3 to 5 times In','5 to 10 times In','10 to 20 times In','1.45 times In'],'Type B: 3–5 × In. Type C: 5–10 × In. Type D: 10–20 × In.','Appendix 3');
+Q('bs','The voltage drop limit for a LIGHTING circuit supplied from a public low voltage supply is:',['3%','5%','4%','2.5%'],'Appendix 4: lighting 3% (6.9 V at 230 V), other uses 5% (11.5 V).','Appendix 4, Table 4Ab');
+Q('bs','The voltage drop limit for a socket (other uses) circuit from a public supply is:',['5% (11.5 V)','3% (6.9 V)','4% (9.2 V)','10% (23 V)'],'Other uses: 5% = 11.5 V at 230 V.','Appendix 4, Table 4Ab');
+Q('bs','Main protective bonding conductors in a PME (TN-C-S) installation with a supply neutral up to 35 mm² should be at least:',['10 mm² copper','6 mm² copper','16 mm² copper','4 mm² copper'],'Table 54.8: 10 mm² copper for supply neutral conductors up to 35 mm².','Table 54.8');
+Q('bs','In domestic premises, consumer units and similar switchgear assemblies must have an enclosure made of:',['Non-combustible material (or in a non-combustible cabinet)','Any plastic','Wood','Flame-retardant fabric'],'Domestic consumer units must be non-combustible (usually steel) or inside a non-combustible enclosure.','Reg 421.1.201');
+Q('bs','Arc fault detection devices (AFDDs) are:',['Recommended for single-phase AC final circuits supplying sockets up to 32 A, and required in some higher-risk premises','Required in every circuit','Not mentioned in BS 7671','Only for DC circuits'],'AFDDs are recommended in Reg 421.1.7, with mandatory use in some premises (e.g. HRRBs, HMOs, care homes) after Amendment 2.','Reg 421.1.7');
+Q('bs','The adiabatic equation used to check a protective conductor size is:',['S = √(I²t) / k','S = I × t / k','S = k × √(I t)','S = I² / (k t)'],'S = √(I²t)/k, where I is fault current, t disconnection time and k a factor from Tables 54.2–54.6.','Reg 543.1.3');
+Q('bs','What is the k value for a copper protective conductor incorporated in a 70 °C thermoplastic (PVC) cable?',['115','143','226','76'],'Table 54.3: copper, 70 °C thermoplastic insulation = 115.','Table 54.3');
+Q('bs','Minimum insulation resistance for a 230 V circuit (test voltage 500 V DC) is:',['1.0 MΩ','0.5 MΩ','2.0 MΩ','0.25 MΩ'],'Table 64: up to 500 V – test at 500 V DC, minimum 1.0 MΩ. SELV/PELV: 250 V DC, 0.5 MΩ.','Table 64 (Chapter 64)');
+Q('bs','Minimum insulation resistance for a SELV or PELV circuit is:',['0.5 MΩ at 250 V DC','1.0 MΩ at 500 V DC','1.0 MΩ at 1000 V DC','0.25 MΩ at 250 V DC'],'SELV and PELV: 250 V DC test, minimum 0.5 MΩ.','Table 64');
+Q('bs','Additions and alterations: before an addition, you must check that:',['The existing installation (rating, earthing, bonding) is adequate for the new load','Only the new circuit works','The customer has paid','The meter is new'],'No addition or alteration unless the rating and condition of existing equipment and the earthing and bonding are adequate.','Reg 132.16');
+Q('bs','Surge protective devices (SPDs) must be provided where overvoltage could result in:',['Serious injury or loss of life, or disruption of public services or commercial activity','Any nuisance tripping','A blown lamp only','Only on farms'],'Reg 443.4.1: protection against transient overvoltages shall be provided where consequences could cause serious injury/loss of life, public services, commercial activity or affect many co-located people. Otherwise a risk assessment applies.','Reg 443.4.1');
+Q('bs','Which earthing system has the supply neutral and earth combined in one conductor (PEN) in the supply, separated at the installation?',['TN-C-S','TN-S','TT','IT'],'TN-C-S (PME): combined PEN in the supply, separate N and PE in the installation.','Part 2 / Chapter 31');
+Q('bs','In a TT system, the installation is earthed by:',['Its own earth electrode','The cable sheath','The supply neutral (PEN)','The water pipe'],'TT: the installation\'s exposed-conductive-parts connect to an installation earth electrode.','Part 2 / Chapter 31');
+Q('bs','An "exposed-conductive-part" is:',['A conductive part of equipment that can be touched and becomes live under fault','A metal water pipe entering the building','A live conductor','A plastic enclosure'],'Exposed-conductive-part = part of the equipment, not normally live, that can become live under fault. Pipes etc. entering are extraneous-conductive-parts.','Part 2');
+Q('bs','An "extraneous-conductive-part" is:',['A conductive part not part of the installation that can introduce a potential, usually earth','The CPC','The metal case of a cooker','The neutral conductor'],'For example incoming metal gas or water pipes – these get main protective bonding.','Part 2');
+Q('bs','Inside a room with a bath, zone 1 extends vertically up to:',['2.25 m above the floor','2.5 m above the floor','3 m above the floor','The ceiling'],'Zone 1 goes up to 2.25 m above the finished floor (or the highest fixed shower head if higher).','Section 701');
+Q('bs','Minimum IP rating for equipment in zones 1 and 2 of a bathroom is:',['IPX4','IPX2','IPX7','IP20'],'IPX4 minimum in zones 1 and 2 (IPX5 where water jets are used for cleaning). Zone 0 needs IPX7.','Section 701');
+Q('bs','Socket-outlets (not shaver units or SELV) in a bath/shower room must be at least how far horizontally from the boundary of zone 1?',['3 m','0.6 m','2.25 m','1 m'],'Reg 701.512.3: not within 3 m horizontally of the boundary of zone 1.','Reg 701.512.3');
+Q('bs','Supplementary bonding in a bathroom can be omitted when:',['All circuits in the room have 30 mA RCD protection, ADS is met and main bonding is in place','The room has a window','There is plastic pipework only on one side','Never'],'Reg 701.415.2 lets you omit it if all three conditions are met.','Reg 701.415.2');
+Q('bs','Which document gives the requirement that diagrams or charts must be provided at the distribution board?',['Reg 514.9.1','Reg 411.3.3','Reg 132.16','Reg 701.411'],'514.9.1: a legible diagram, chart or table (circuit details, protective devices, cable types) shall be provided.','Reg 514.9.1');
+
+// ---------- Building Regulations ----------
+Q('br','Which Part of the Building Regulations covers electrical safety in dwellings?',['Part P','Part L','Part M','Part B'],'Part P – Electrical safety: dwellings.','Approved Document P');
+Q('br','Which of these is notifiable under Part P (England)?',['Installing a new circuit','Replacing a like-for-like socket front','Replacing a ceiling rose','Adding a socket to an existing ring in a kitchen'],'Notifiable: new circuits, consumer unit replacement, and additions/alterations in special locations (bathroom zones, pools, saunas).','Approved Document P, Table 1');
+Q('br','Replacing a consumer unit in a house is:',['Notifiable','Not notifiable','Only notifiable in Wales','Only notifiable if it is metal'],'Replacing a consumer unit is notifiable work.','Approved Document P');
+Q('br','A registered Competent Person Scheme member who does notifiable work must:',['Notify the local authority through the scheme so a compliance certificate is issued','Do nothing else','Apply for planning permission','Get the DNO to inspect it'],'The scheme notifies Building Control, and the occupier gets a Building Regulations compliance certificate.','Approved Document P');
+Q('br','If an unregistered electrician does notifiable work, they must:',['Submit a building notice or full plans to Building Control BEFORE starting','Notify after 6 months','Ask a neighbour to sign it','Nothing if they are qualified'],'Without a scheme, Building Control must be told before work starts and will inspect/charge a fee.','Approved Document P');
+Q('br','Part M (new dwellings) says switches and sockets should be mounted between:',['450 mm and 1200 mm above floor level','300 mm and 1500 mm','150 mm and 1000 mm','600 mm and 1800 mm'],'To help people with reduced reach – 450 to 1200 mm from finished floor.','Approved Document M');
+Q('br','Which Part covers fire safety, including fire-stopping where cables pass through fire-resisting walls?',['Part B','Part P','Part E','Part F'],'Part B – Fire safety. Holes made for cables must be sealed to keep the fire resistance.','Approved Document B');
+Q('br','Which Part covers ventilation, e.g. extractor fan rates?',['Part F','Part L','Part C','Part K'],'Part F – Ventilation.','Approved Document F');
+Q('br','Under Part F, the minimum intermittent extract rate for a bathroom is:',['15 l/s','30 l/s','60 l/s','6 l/s'],'Bathroom 15 l/s. Kitchen 30 l/s (cooker hood) or 60 l/s (elsewhere). Utility 30 l/s.','Approved Document F');
+Q('br','Kitchen intermittent extract (not a cooker hood) under Part F should be at least:',['60 l/s','15 l/s','30 l/s','8 l/s'],'Kitchen: 30 l/s adjacent to the hob (cooker hood) or 60 l/s elsewhere.','Approved Document F');
+Q('br','Which Part covers conservation of fuel and power (e.g. efficient lighting)?',['Part L','Part P','Part M','Part A'],'Part L – Conservation of fuel and power.','Approved Document L');
+Q('br','Which Part covers structure – including notches and holes in timber joists?',['Part A','Part B','Part C','Part E'],'Part A – Structure.','Approved Document A / Electrician\'s Guide');
+Q('br','Holes drilled in a floor joist for cables should be:',['On the centre line, no bigger than 0.25 × joist depth, between 0.25 and 0.4 of the span','At the top edge, anywhere','Within 50 mm of the wall','As big as needed'],'Holes: centre line of depth, max diameter 0.25 × depth, 0.25–0.4 × span from the support.','Electrician\'s Guide to the Building Regulations');
+Q('br','Notches in the top of a joist should be no deeper than:',['0.125 × joist depth','0.25 × joist depth','0.5 × joist depth','25 mm always'],'Notches: max 0.125 × depth, between 0.07 and 0.25 × span from the support.','Electrician\'s Guide to the Building Regulations');
+Q('br','Which Part covers resistance to the passage of sound (affects back-to-back sockets in separating walls)?',['Part E','Part F','Part G','Part B'],'Part E – Resistance to the passage of sound. Don\'t place back boxes back-to-back in separating walls.','Approved Document E');
+Q('br','A Building Regulations compliance certificate goes to:',['The occupier/owner','The DNO','The electrician\'s bank','The gas engineer'],'The occupier receives the compliance certificate; Building Control also gets a copy of the notification.','Approved Document P');
+Q('br','Which Part covers protection from falling, collision and impact (e.g. safe access)?',['Part K','Part M','Part A','Part J'],'Part K – Protection from falling, collision and impact.','Approved Documents');
+Q('br','Electrical installation work in dwellings must also meet BS 7671 because:',['Approved Document P says following BS 7671 is a way to meet the requirement','BS 7671 is an Act of Parliament','Part P replaces BS 7671','It is optional'],'BS 7671 is non-statutory, but Approved Document P uses it as the way to show compliance with Part P.','Approved Document P');
+
+// ---------- Fundamental Inspection & Testing ----------
+Q('fit','What is the correct order for safe isolation?',['Identify, isolate, secure (lock off), prove tester, test dead, re-prove tester','Isolate, test dead, lock off, start work','Prove tester, isolate, start work','Test dead, then isolate'],'Always prove the tester before AND after testing dead, and lock off with your own key.','GS38 / safe isolation procedure');
+Q('fit','HSE Guidance Note GS38 recommends test probes with exposed metal tips of:',['4 mm or less (preferably 2 mm or spring-loaded retractable)','10 mm','20 mm','Any length'],'GS38: max 4 mm exposed tip (2 mm or less preferred), finger guards, fused leads, shrouded connectors.','HSE GS38');
+Q('fit','Which legal Regulations require work on or near live conductors to be avoided unless justified?',['Electricity at Work Regulations 1989','Building Regulations 2010','Health and Safety at Work Act 1974 only','BS 7671'],'EAWR 1989 Regulation 14 – work on live conductors only when unreasonable to make dead, reasonable to work live and suitable precautions taken.','EAWR 1989, Reg 14');
+Q('fit','BS 7671 is:',['A non-statutory standard (but used to show legal compliance)','An Act of Parliament','A statutory regulation','Only for the DNO'],'BS 7671 is non-statutory; EAWR 1989 and Building Regs are statutory.','BS 7671 Introduction');
+Q('fit','Which test comes FIRST in the dead testing sequence?',['Continuity of protective conductors','Insulation resistance','Polarity','Earth fault loop impedance'],'Continuity of protective conductors (incl. bonding) comes first, then ring continuity, then insulation resistance, then polarity…','GN3 / Reg 643');
+Q('fit','Which of these is a LIVE test?',['Earth fault loop impedance (Zs)','Insulation resistance','Continuity of CPC','Ring final circuit continuity'],'Live tests: Ze/Zs, PFC, RCD operation, phase sequence, functional tests.','GN3');
+Q('fit','When measuring Ze, why is the main earthing conductor disconnected?',['To remove parallel earth paths through bonding','To save time','To make it safer for the customer','It is not disconnected'],'Disconnecting removes parallel paths (pipes etc.) so you measure only the supply earth. Isolate the supply first and ALWAYS reconnect it after.','GN3');
+Q('fit','Typical maximum Ze quoted by DNOs for a TN-C-S (PME) supply is:',['0.35 Ω','0.8 Ω','21 Ω','200 Ω'],'TN-C-S: 0.35 Ω. TN-S: 0.8 Ω. TT: much higher (electrode).','GN3 / DNO data');
+Q('fit','Typical maximum Ze quoted by DNOs for a TN-S supply is:',['0.8 Ω','0.35 Ω','1.44 Ω','21 Ω'],'TN-S (cable sheath earth): 0.8 Ω.','GN3 / DNO data');
+Q('fit','An insulation resistance tester on the 500 V range must be able to deliver a test current of at least:',['1 mA','200 mA','10 mA','1 A'],'BS EN 61557-2: 1 mA at the nominal test voltage. Continuity testers supply at least 200 mA.','BS EN 61557');
+Q('fit','A low-resistance ohmmeter for continuity testing should supply a test current of at least:',['200 mA','1 mA','10 A','25 A'],'BS EN 61557-4: test current at least 200 mA, open-circuit voltage 4–24 V.','BS EN 61557-4');
+Q('fit','The family of standards for electrical test instruments is:',['BS EN 61557','BS EN 60898','BS 1363','BS EN 61008'],'BS EN 61557 covers instruments for testing protective measures. 60898 = MCBs, 1363 = plugs and sockets, 61008 = RCCBs.','BS EN 61557');
+Q('fit','Before an insulation resistance test you should:',['Disconnect or isolate equipment that could be damaged, and remove lamps','Switch everything on and leave it live','Remove the main earth only','Bridge the RCD'],'Electronic equipment, SPDs, lamps etc. can affect results or be damaged at 500 V.','GN3');
+Q('fit','In the ring final circuit test, the end-to-end readings of the line (r1) and neutral (rn) conductors should be within:',['0.05 Ω of each other','0.5 Ω','1 Ω','5%'],'r1 and rn should be within 0.05 Ω of each other (same size conductors).','GN3');
+Q('fit','For 2.5/1.5 mm² twin & earth, r2 (CPC end-to-end) should be about how many times r1?',['1.67','1.0','2.5','0.6'],'2.5 ÷ 1.5 = 1.67, so the 1.5 mm² CPC has 1.67 × the resistance of the 2.5 mm² line.','GN3');
+Q('fit','In a ring circuit test, R1+R2 at each socket after cross-connecting L and CPC should be about:',['(r1 + r2) ÷ 4','r1 + r2','(r1 + r2) ÷ 2','r1 × r2'],'Step 3 of the ring test: cross-connect L–CPC, each socket reads about (r1+r2)/4; highest value = R1+R2 for the circuit.','GN3');
+Q('fit','The "wander lead" (long lead) method is used to measure:',['R2 (continuity of the CPC)','Insulation resistance','PFC','RCD trip time'],'One end on the main earth terminal via a long lead, the other at each point – gives R2.','GN3');
+Q('fit','What is the polarity requirement for single-pole switches and fuses?',['They must be in the line conductor only','In the neutral only','In either','In the CPC'],'Single-pole devices must be connected in the line conductor.','Reg 643.6 / GN3');
+Q('fit','For Edison screw lampholders, the centre contact must be connected to:',['The line conductor','The neutral','The CPC','Either'],'Centre contact to line (except E14 and E27 lampholders to BS EN 60238, which are exempt).','GN3');
+Q('fit','When recording prospective fault current (PFC) you record:',['The greater of PSCC and PEFC','The smaller one','Only PEFC','The average'],'Measure both prospective short-circuit current and prospective earth fault current, record the higher.','GN3');
+Q('fit','Why do we multiply measured R1+R2 values by about 1.2 when comparing with limits?',['Conductors get hotter in use, which increases resistance','Instruments read low','For VAT','To add a safety margin for fun'],'Resistance rises with temperature; GN3 uses about 1.20 to correct from 20 °C to 70 °C operating temperature.','GN3');
+Q('fit','A proving unit is used to:',['Confirm the voltage indicator works before and after testing dead','Prove the circuit is dead','Test RCDs','Measure Zs'],'You must know your tester works – prove it on a known source before and after.','GS38');
+
+// ---------- Initial Verification ----------
+Q('iv','Initial verification is carried out:',['During erection and on completion, before the installation is put into service','Every 5 years','Only when the customer asks','After 1 year of use'],'Chapter 64: every installation shall be inspected and tested during erection and on completion before being put into service.','Chapter 64');
+Q('iv','Which certificate is issued for a new circuit?',['Electrical Installation Certificate (EIC)','Minor Electrical Installation Works Certificate','EICR','PAT label'],'A new circuit needs an EIC. The Minor Works certificate is for additions/alterations that do not include a new circuit.','Appendix 6 / Reg 644');
+Q('iv','Adding a socket to an existing circuit (no new circuit) is certified with:',['A Minor Electrical Installation Works Certificate','An EIC','An EICR','No certificate'],'Minor works: additions and alterations not extending to a new circuit.','Appendix 6');
+Q('iv','An EIC must be accompanied by:',['A schedule of inspections and a schedule of test results','A PAT log','An invoice','A photograph'],'EIC + schedule of inspections + schedule of circuit details/test results.','Reg 644.1 / Appendix 6');
+Q('iv','How many signatory sections are on the full EIC?',['Three – design, construction, inspection & testing','One','Two','Five'],'Design, construction, inspection and testing (one person can sign all three on the short form if they did all of it).','Appendix 6');
+Q('iv','Inspection should normally be done:',['Before testing, and usually with that part of the installation isolated','After all testing','Only by the customer','Live'],'Inspection precedes testing and is normally done with the installation disconnected from the supply.','Reg 642.1');
+Q('iv','For a general non-delay RCD (BS EN 61008/61009) tested at its rated residual current (1 × IΔn), the maximum trip time is:',['300 ms','40 ms','200 ms','1 s'],'1 × IΔn: 300 ms for general non-delay types. (S-type time delayed: 130–500 ms.)','GN3 / Reg 643');
+Q('iv','A 30 mA RCD for additional protection must, to its product standard, trip at 5 × IΔn (150 mA) within:',['40 ms','300 ms','200 ms','5 s'],'40 ms at 5 × IΔn is the product standard requirement for 30 mA additional protection.','BS EN 61008/61009, GN3');
+Q('iv','After testing an RCD with the instrument, you should also:',['Operate its integral test button','Remove the RCD','Bridge it out','Do nothing else'],'The test button checks the mechanism. Advise the user to press it regularly (every 6 months is the usual label).','GN3');
+Q('iv','What is the insulation resistance test voltage for a 400 V three-phase circuit?',['500 V DC','250 V DC','1000 V DC','400 V AC'],'Circuits up to 500 V (including 400 V) are tested at 500 V DC, minimum 1 MΩ.','Table 64');
+Q('iv','An insulation resistance result of 0.6 MΩ on a 230 V circuit is:',['A fail – minimum is 1.0 MΩ','A pass','Excellent','Only a fail for SELV'],'Minimum 1.0 MΩ for 230 V circuits. In practice expect very high values (often > 200 MΩ).','Table 64');
+Q('iv','Earth fault loop impedance measured at the furthest point (Zs) must be:',['No more than the maximum Zs for the protective device (corrected for temperature)','Higher than Ze','Exactly 0 Ω','More than 1 MΩ'],'Compare measured Zs with 80% of the tabulated max (rule of thumb) or correct for conductor temperature.','Table 41.3 / GN3');
+Q('iv','The "80% rule" for Zs means:',['Measured Zs should not exceed about 80% of the tabulated maximum, to allow for conductor heating','Only 80% of circuits need testing','RCDs trip at 80%','Cables are loaded to 80%'],'Tabulated max Zs is at operating temperature; testing is cold, so use ~0.8 × table value.','GN3 / OSG');
+Q('iv','Which is the correct order: continuity of protective conductors, …, polarity?',['Continuity of protective conductors, ring continuity, insulation resistance, … , polarity','Polarity, insulation resistance, ring continuity','Zs, PFC, RCD','Ring continuity first, then main bonding'],'Dead test sequence: protective conductor continuity, ring continuity, insulation resistance, SELV/PELV/separation, barriers/enclosures, floors/walls, polarity, earth electrode.','Reg 643 / GN3');
+Q('iv','How long does the electrician have to give the person ordering the work the certificate?',['On completion of the work','Within 1 year','Only if asked','Within 5 years'],'Certificates (with schedules) are given to the person ordering the work on completion.','Reg 644');
+Q('iv','A Minor Works certificate is NOT suitable for:',['Installing a new circuit','Adding a light point','Adding a fused spur','Moving a socket'],'New circuits always need an EIC.','Appendix 6');
+Q('iv','Functional testing at the end of initial verification includes:',['Operating switchgear, controls, interlocks and RCD test buttons','Insulation resistance','Measuring Ze','Measuring R1+R2'],'Functional testing = check assemblies and controls operate correctly.','Reg 643.10');
+
+// ---------- Periodic Inspection & Testing (EICR) ----------
+Q('pi','The purpose of periodic inspection and testing is to:',['Find out whether the installation is in a satisfactory condition for continued service','Certify new work','Design a new installation','Replace the consumer unit'],'Chapter 65: determine, so far as reasonably practicable, if the installation is satisfactory for continued service.','Chapter 65');
+Q('pi','Which document is issued after periodic inspection and testing?',['Electrical Installation Condition Report (EICR)','EIC','Minor Works Certificate','Building Regs certificate'],'The EICR reports the condition of an existing installation.','Reg 653 / Appendix 6');
+Q('pi','Code C1 means:',['Danger present – risk of injury, immediate remedial action required','Potentially dangerous – urgent remedial action required','Improvement recommended','Further investigation required'],'C1 = danger present. Make it safe immediately (with the client\'s permission) or inform them in writing.','EICR / Appendix 6');
+Q('pi','Code C2 means:',['Potentially dangerous – urgent remedial action required','Danger present','Improvement recommended','No danger at all'],'C2 = potentially dangerous; would become dangerous if a fault or event occurred.','EICR');
+Q('pi','Code C3 means:',['Improvement recommended','Danger present','Potentially dangerous','Unsatisfactory'],'C3 = improvement recommended; does not by itself make the report unsatisfactory.','EICR');
+Q('pi','Code FI means:',['Further investigation required without delay','Fully inspected','Fault isolated','Final inspection'],'FI = something needs further investigation without delay (e.g. a reading that suggests a fault you couldn\'t find).','EICR');
+Q('pi','An EICR overall assessment is UNSATISFACTORY if there is any:',['C1, C2 or FI','C3','Missing label only','Old-style colours'],'Any C1, C2 or FI = unsatisfactory. C3 alone does not.','EICR');
+Q('pi','A broken socket-outlet with live parts exposed and accessible to touch is coded:',['C1','C2','C3','FI'],'Accessible live parts = danger present = C1.','Electrical Safety First Best Practice Guide 4');
+Q('pi','Absence of main protective bonding to incoming metal gas or water pipes is usually coded:',['C2','C1','C3','No code'],'Missing main bonding is potentially dangerous – C2.','Best Practice Guide 4');
+Q('pi','No RCD protection on socket-outlets that could supply portable equipment outdoors is usually coded:',['C2','C3','C1','FI'],'BPG4: absence of RCD protection for sockets that may be used to supply equipment outdoors = C2.','Best Practice Guide 4');
+Q('pi','A missing circuit chart / diagram at the consumer unit is usually coded:',['C3','C1','C2','FI'],'Lack of a chart = improvement recommended.','Best Practice Guide 4');
+Q('pi','Before starting an EICR, the inspector should agree with the client:',['The extent of the inspection and any limitations','Only the price','The colour of the new board','Nothing'],'Extent and limitations (e.g. no access to some areas, sample size) must be agreed and recorded.','GN3 / EICR Section D');
+Q('pi','The recommended maximum period between inspections for a domestic (owner-occupied) installation is:',['10 years (or change of occupancy)','5 years','1 year','3 years'],'GN3 Table 3.2: domestic 10 years / change of occupancy. Private rented in England: 5 years (law since 2020).','GN3 Table 3.2');
+Q('pi','For private rented homes in England, an EICR is legally required at least every:',['5 years','10 years','3 years','1 year'],'The Electrical Safety Standards in the Private Rented Sector (England) Regulations 2020: at least every 5 years.','2020 Regulations');
+Q('pi','Recommended maximum period between inspections for commercial premises:',['5 years','10 years','1 year','3 months'],'GN3 Table 3.2: commercial 5 years (or change of occupancy).','GN3 Table 3.2');
+Q('pi','Recommended maximum period between inspections for a construction site installation:',['3 months','1 year','3 years','5 years'],'Construction sites: every 3 months.','GN3 Table 3.2');
+Q('pi','Recommended maximum period between inspections for industrial premises:',['3 years','5 years','10 years','1 year'],'Industrial: 3 years.','GN3 Table 3.2');
+Q('pi','Recommended maximum period between inspections for a swimming pool installation:',['1 year','3 years','5 years','10 years'],'Swimming pools: 1 year.','GN3 Table 3.2');
+Q('pi','During periodic testing, sampling of points is:',['Allowed if agreed and recorded, increasing the sample if faults are found','Never allowed','Always 10% only','Done by the client'],'Sampling is acceptable where agreed; if defects are found, increase the sample.','GN3');
+Q('pi','Can an EICR be used to certify new work?',['No – new work needs an EIC or Minor Works Certificate','Yes','Only for kitchens','Only for EV chargers'],'An EICR reports on existing condition only.','GN3');
+Q('pi','A measured Zs that is higher than the maximum for the protective device would usually be coded:',['C2','C3','No code','C1 always'],'ADS may not work in time – potentially dangerous, C2.','Best Practice Guide 4');
+
+// ---------- PAT ----------
+Q('pat','Which Code of Practice covers in-service inspection and testing of electrical equipment?',['IET Code of Practice (5th Edition)','BS 7671','GN3','Approved Document P'],'The IET Code of Practice for In-service Inspection and Testing of Electrical Equipment, 5th Edition (2020).','IET CoP 5th Ed');
+Q('pat','The law that requires electrical equipment at work to be maintained to prevent danger is:',['Electricity at Work Regulations 1989','Building Regulations','Consumer Rights Act','Part P'],'EAWR 1989 Reg 4(2): systems shall be maintained so as to prevent danger. PAT is one way to show this.','EAWR 1989 Reg 4(2)');
+Q('pat','Class I equipment relies on:',['Basic insulation plus a protective earth connection','Double or reinforced insulation only','Separated extra-low voltage','Nothing'],'Class I = earthed metal parts. Class II = double insulated (square-in-square symbol). Class III = SELV.','CoP');
+Q('pat','The symbol of a square inside a square means:',['Class II – double insulated','Class I – earthed','Class III','Waterproof'],'Class II equipment has no earth connection; it relies on double/reinforced insulation.','CoP');
+Q('pat','Class III equipment is:',['Supplied from SELV (separated extra-low voltage)','Earthed','Double insulated','Three-phase'],'Class III runs from a SELV source, e.g. a safety isolating transformer.','CoP');
+Q('pat','Which check finds the majority of faults on portable equipment?',['Visual inspection (user checks and formal visual inspection)','Insulation resistance test','Earth continuity test','Polarity test'],'Most faults – damaged cables, plugs, casings – are found by looking.','CoP');
+Q('pat','Earth continuity of a Class I appliance should not exceed:',['0.1 Ω plus the resistance of the flex','1 MΩ','2 Ω','0.5 MΩ'],'Protective conductor resistance: ≤ 0.1 Ω + resistance of the cable.','CoP');
+Q('pat','Insulation resistance (500 V DC) for general Class I equipment should be at least:',['1 MΩ','2 MΩ','0.3 MΩ','0.1 Ω'],'Class I ≥ 1 MΩ; Class II ≥ 2 MΩ; Class I heating equipment ≥ 0.3 MΩ.','CoP');
+Q('pat','Insulation resistance for Class II equipment should be at least:',['2 MΩ','1 MΩ','0.5 MΩ','0.3 MΩ'],'Class II ≥ 2 MΩ at 500 V DC.','CoP');
+Q('pat','Which IEC connector is used for kettles and other hot appliances?',['C15 (notched)','C13','C7','C5'],'C15/C16 are rated for higher temperatures; C13 is the normal computer/monitor lead.','CoP');
+Q('pat','A 13 A fuse in a plug is generally suitable for appliances rated:',['About 700 W to 3 kW','Under 100 W only','Over 5 kW','Any rating'],'3 A for up to about 700 W, 13 A for about 700 W–3 kW. Always follow the maker\'s instructions.','BS 1362 / CoP');
+Q('pat','How often should portable equipment be inspected and tested?',['Based on risk – type of equipment, environment and use (the CoP gives suggested starting intervals)','Every year by law','Every 5 years by law','Never'],'There are no fixed legal intervals; frequency is decided by risk assessment.','CoP');
+Q('pat','Who should do user checks?',['The user, before use, after basic training','Only a qualified electrician','The DNO','Nobody'],'User checks are simple visual checks done by the user.','CoP');
+Q('pat','A "hand-held" appliance is:',['Held in the hand during normal use, e.g. a hair dryer or drill','Fixed to the wall','Over 18 kg','A cable reel'],'Categories: portable, hand-held, moveable, stationary, fixed, IT equipment, cable assemblies and extension leads.','CoP');
+Q('pat','The protective conductor (leakage) current limit for Class I portable/hand-held equipment is about:',['0.75 mA','3.5 mA','30 mA','0.25 mA'],'Class I portable or hand-held: 0.75 mA. Class II: 0.25 mA.','CoP');
+Q('pat','If equipment fails a PAT test, you should:',['Label it as failed, take it out of use and tell the duty holder','Pass it anyway','Keep using it until next year','Remove the plug and leave it'],'Failed equipment must be clearly marked, withdrawn from use and recorded.','CoP');
+Q('pat','Which item would NOT normally be part of a formal visual inspection?',['Measuring insulation resistance','Checking the plug for cracks','Checking the cable grip holds the sheath','Checking the fuse rating is correct'],'Formal visual inspection is visual (may include opening the plug); measurements are part of testing.','CoP');
+
+// ---------- calculation questions (new numbers each time) ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],rd=(x,d=2)=>Math.round(x*10**d)/10**d;
+const MOHM={'1.0/1.0':36.20,'1.5/1.0':30.20,'2.5/1.5':19.51,'4.0/1.5':16.71,'6.0/2.5':10.49,'10/4.0':6.44};
+const MVAM={'1.5':29,'2.5':18,'4':11,'6':7.3,'10':4.4,'16':2.8};
+const ZSMAX={'B6':7.28,'B10':4.37,'B16':2.73,'B20':2.19,'B32':1.37,'B40':1.09,'C16':1.37,'C32':0.68};
+function opts(c,f,u,d=2){const s=new Set([rd(c,d)]);const out=[rd(c,d)];let k=0;while(out.length<4&&k<50){k++;const v=rd(f(),d);if(v>0&&!s.has(v)){s.add(v);out.push(v)}}return out.map(v=>v+(u?' '+u:''))}
+const CALC=[
+ ()=>{const V=230,Rr=pick([23,46,57.5,115,10,20]);const I=V/Rr;return{q:`A ${Rr} Ω heating element is connected to 230 V. What current flows?`,o:opts(I,()=>I*pick([0.5,2,1.5,0.8,1.2]),'A'),e:`I = V ÷ R = 230 ÷ ${Rr} = ${rd(I)} A`,r:'Ohm\'s law'}},
+ ()=>{const P=pick([2000,3000,2300,3680,1150,9200,7360]),I=P/230;return{q:`What current does a ${P/1000} kW load draw at 230 V?`,o:opts(I,()=>I*pick([0.5,2,1.73,1.2,0.8]),'A'),e:`I = P ÷ V = ${P} ÷ 230 = ${rd(I)} A`,r:'P = V × I'}},
+ ()=>{const I=pick([5,10,13,16,20]),Rr=pick([2,4,5,10,0.5]),P=I*I*Rr;return{q:`${I} A flows through a ${Rr} Ω resistance. What power is lost as heat?`,o:opts(P,()=>P*pick([0.5,2,0.1,1.5]),'W'),e:`P = I² × R = ${I}² × ${Rr} = ${rd(P)} W`,r:'P = I²R'}},
+ ()=>{const c=pick(Object.keys(MOHM)),L=R(8,45),v=MOHM[c]*L/1000;return{q:`A radial circuit is wired in ${c} mm² T&E, ${L} m long. What is R1+R2 at 20 °C? (${c} = ${MOHM[c]} mΩ/m)`,o:opts(v,()=>v*pick([2,0.5,1.2,1.5,0.8]),'Ω',3),e:`R1+R2 = mΩ/m × length ÷ 1000 = ${MOHM[c]} × ${L} ÷ 1000 = ${rd(v,3)} Ω`,r:'GN3 / OSG table of conductor resistance'}},
+ ()=>{const Ze=pick([0.35,0.8,0.21,0.28,0.45]),r=rd(R(15,90)/100,2),z=Ze+r;return{q:`Ze is ${Ze} Ω and the measured R1+R2 is ${r} Ω. What is Zs?`,o:opts(z,()=>pick([Ze*r,Math.abs(Ze-r)+0.01,z*1.2,z*0.8,z+0.35]),'Ω'),e:`Zs = Ze + (R1+R2) = ${Ze} + ${r} = ${rd(z)} Ω`,r:'Zs = Ze + (R1+R2)'}},
+ ()=>{const d=pick(Object.keys(ZSMAX)),m=ZSMAX[d],ok=Math.random()<0.5,z=rd(ok?m*0.8*R(55,95)/100:m*0.8*R(105,140)/100,2);return{q:`A circuit protected by a ${d} MCB has a measured Zs of ${z} Ω. Max Zs in Table 41.3 is ${m} Ω. Using the 80% rule, is it acceptable?`,o:[ok?`Yes – limit is ${rd(m*0.8)} Ω`:`No – limit is ${rd(m*0.8)} Ω`,ok?`No – limit is ${rd(m*0.8)} Ω`:`Yes – limit is ${rd(m*0.8)} Ω`,`Yes – any value under ${m*2} Ω is fine`,'Cannot tell without Ze'],e:`80% of ${m} = ${rd(m*0.8)} Ω. Measured ${z} Ω is ${ok?'below':'above'} it.`,r:'Table 41.3 / GN3 80% rule'}},
+ ()=>{const r1=rd(R(30,90)/100,2),r2=rd(r1*1.67,2),v=(r1+r2)/4;return{q:`Ring final circuit in 2.5/1.5 mm²: r1 = ${r1} Ω and r2 = ${r2} Ω. What R1+R2 should you read at each socket?`,o:opts(v,()=>pick([r1+r2,(r1+r2)/2,r1/4,v*1.5]),'Ω',3),e:`R1+R2 = (r1 + r2) ÷ 4 = (${r1} + ${r2}) ÷ 4 = ${rd(v,3)} Ω`,r:'GN3 ring final circuit test'}},
+ ()=>{const c=pick(Object.keys(MVAM)),Ib=R(6,32),L=R(10,40),vd=MVAM[c]*Ib*L/1000;return{q:`Volt drop: ${c} mm² cable (${MVAM[c]} mV/A/m), design current ${Ib} A, length ${L} m. What is the voltage drop?`,o:opts(vd,()=>vd*pick([2,0.5,1.73,10,0.1]),'V'),e:`VD = mV/A/m × Ib × L ÷ 1000 = ${MVAM[c]} × ${Ib} × ${L} ÷ 1000 = ${rd(vd)} V (limit 11.5 V other uses, 6.9 V lighting)`,r:'Appendix 4'}},
+ ()=>{const rs=[R(2,10)*50,R(2,10)*50,R(2,10)*50],t=1/rs.reduce((a,x)=>a+1/x,0);return{q:`Three circuits have insulation resistances of ${rs.join(' MΩ, ')} MΩ. What is the total (combined) insulation resistance?`,o:opts(t,()=>pick([rs.reduce((a,b)=>a+b),Math.min(...rs),t*2,t/2]),'MΩ',1),e:`Insulation resistances are in parallel: 1/Rt = 1/${rs[0]} + 1/${rs[1]} + 1/${rs[2]} → Rt = ${rd(t,1)} MΩ (always LESS than the lowest)`,r:'GN3 – parallel resistances'}},
+ ()=>{const v=rd(R(20,80)/100,2),c=v*1.2;return{q:`R1+R2 measured cold is ${v} Ω. Using the GN3 multiplier of 1.20, what is it at operating temperature?`,o:opts(c,()=>pick([v*0.8,v*1.5,v+1.2,v*2]),'Ω',3),e:`${v} × 1.20 = ${rd(c,3)} Ω`,r:'GN3 temperature correction'}},
+ ()=>{const I=pick([1000,1500,2000,3000]),t=pick([0.1,0.4,0.2]),k=115,S=Math.sqrt(I*I*t)/k;return{q:`Adiabatic check: fault current ${I} A, disconnection time ${t} s, k = 115. Minimum CPC size?`,o:opts(S,()=>S*pick([2,0.5,3,1.5]),'mm²'),e:`S = √(I²t) ÷ k = √(${I}² × ${t}) ÷ 115 = ${rd(S)} mm² → choose the next standard size up`,r:'Reg 543.1.3'}},
+ ()=>{const Ze=pick([0.35,0.8,0.2]),pf=230/Ze;return{q:`Ze is ${Ze} Ω. Roughly what is the prospective earth fault current at the origin?`,o:opts(pf/1000,()=>pf/1000*pick([2,0.5,1.73,0.1]),'kA'),e:`PEFC ≈ U0 ÷ Ze = 230 ÷ ${Ze} = ${Math.round(pf)} A = ${rd(pf/1000)} kA`,r:'I = V ÷ Z'}},
+ ()=>{const Ib=pick([6,10,13,18,20,24,28,30]),dev=[6,10,16,20,25,32,40,50].find(x=>x>=Ib);return{q:`A circuit has a design current Ib of ${Ib} A. Which is the smallest standard MCB rating (In) you could use (In ≥ Ib)?`,o:[...new Set([dev,...[6,10,16,20,25,32,40,50].filter(x=>x!==dev).sort(()=>Math.random()-0.5).slice(0,3)])].map(x=>x+' A'),e:`Rule: Ib ≤ In ≤ Iz. The next size at or above ${Ib} A is ${dev} A.`,r:'Reg 433.1.1'}},
+];
+function calcQ(){const g=pick(CALC)();return{t:'calc',q:g.q,o:g.o,e:g.e,r:g.r}}
+
+// ---------- state ----------
+const KEY='yil-quiz-v1';let st;
+const blank=()=>({hist:[],seen:{},wrong:{},streak:{last:null,n:0},exam:null,cards:{}});
+try{st=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){st=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+QB.forEach((q,i)=>q.id='q'+i);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function prep(q){const c=q.o[0];const o=shuffle(q.o);return Object.assign({},q,{o,a:o.indexOf(c)})}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function bumpStreak(){const t=today(),s=st.streak;if(s.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');s.n=s.last===ys?s.n+1:1;s.last=t}
+
+// ---------- session ----------
+let S=null,timer=null,tab='home';
+function build(topics,n,opt={}){let pool=[];
+ const hand=QB.filter(q=>topics.includes(q.t));
+ if(opt.mistakes){pool=QB.filter(q=>st.wrong[q.id]).map(prep)}
+ else{pool=shuffle(hand).map(prep);if(topics.includes('calc')){const k=topics.length===1?n:Math.max(3,Math.round(n/topics.length));for(let i=0;i<k;i++)pool.push(prep(calcQ()))}pool=shuffle(pool)}
+ return pool.slice(0,n)}
+function start(mode,topics,n,mins,opt){const qs=build(topics,n,opt);if(!qs.length){toast(opt&&opt.mistakes?'No mistakes to review – well done!':'No questions');return}
+ S={mode,topics,qs,i:0,ans:Array(qs.length).fill(null),t0:Date.now(),mins:mins||0,done:false,label:opt&&opt.label||''};
+ clearInterval(timer);if(mins)timer=setInterval(tick,1000);tab='quiz';render()}
+function tick(){if(!S||S.done){clearInterval(timer);return}const left=S.mins*60-Math.floor((Date.now()-S.t0)/1000);const el=$('clock');if(el)el.textContent=fmt(left);if(left<=0){finish()}}
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function answer(k){const q=S.qs[S.i];if(S.mode==='practice'&&S.ans[S.i]!==null)return;S.ans[S.i]=k;
+ if(S.mode==='practice'){const ok=k===q.a;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}save()}render()}
+function finish(){if(!S||S.done)return;S.done=true;clearInterval(timer);
+ const by={};let right=0;S.qs.forEach((q,i)=>{const ok=S.ans[i]===q.a;if(ok)right++;(by[q.t]=by[q.t]||[0,0])[1]++;if(ok)by[q.t][0]++;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}});
+ st.hist.unshift({d:new Date().toISOString(),mode:S.mode,label:S.label,n:S.qs.length,right,secs:Math.round((Date.now()-S.t0)/1000),by});st.hist=st.hist.slice(0,200);bumpStreak();save();tab='quiz';render()}
+
+// ---------- views ----------
+function topicStats(t){let r=0,n=0;st.hist.forEach(h=>{const b=h.by&&h.by[t];if(b){r+=b[0];n+=b[1]}});return n?Math.round(r/n*100):null}
+function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(st.wrong).length;
+ return`<section class="card hero"><div><div class="big">${st.streak.last===today()?'🔥 '+st.streak.n:st.streak.n?'🔥 '+st.streak.n:'👋'}</div><div class="sub">${st.streak.n?'day streak':'Start your first quiz'}</div></div><div><div class="big">${st.hist.length}</div><div class="sub">quizzes done</div></div><div><div class="big">${st.hist.length?Math.round(st.hist.slice(0,10).reduce((a,h)=>a+h.right/h.n,0)/Math.min(10,st.hist.length)*100)+'%':'–'}</div><div class="sub">last 10 average</div></div></section>
+ <section class="card"><h2>Quick start</h2>
+ <button class="btn pri wide" data-go="daily">⚡ Daily 10 – mixed questions</button>
+ <button class="btn wide" data-go="mock">⏱️ Mock exam – 30 questions, 45 min</button>
+ <button class="btn wide" data-go="mistakes" ${wrongN?'':'disabled'}>🔁 Review my mistakes (${wrongN})</button></section>
+ <section class="card"><h2>Practise a topic</h2><p class="help">Tap a topic for 10 questions with instant answers and where to find it in the book.</p>
+ <div class="tgrid">${Object.entries(TOPICS).map(([k,v])=>{const p=topicStats(k),c=k==='calc'?'∞':QB.filter(q=>q.t===k).length;return`<button class="tile" data-topic="${k}"><span class="ti">${v.i}</span><b>${esc(v.n)}</b><span class="sub">${esc(v.d)}</span><span class="meta">${c} questions${p!=null?` · <b class="${p>=80?'g':p>=60?'a':'r'}">${p}%</b>`:''}</span></button>`}).join('')}</div></section>
+ <section class="card"><h2>Build your own test</h2>
+ <div class="chips">${Object.entries(TOPICS).map(([k,v])=>`<label class="chip"><input type="checkbox" data-sel="${k}" ${sel.includes(k)?'checked':''}><span>${v.i} ${esc(v.n)}</span></label>`).join('')}</div>
+ <div class="two"><label>Questions<select id="cn">${[10,20,30,40,50].map(n=>`<option ${n===(st.cn||20)?'selected':''}>${n}</option>`).join('')}</select></label><label>Timer<select id="cm">${[[0,'No timer'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'60 min'],[90,'90 min']].map(([v,l])=>`<option value="${v}" ${v===(st.cm||0)?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <button class="btn pri wide" data-go="custom">Start test</button></section>
+ <p class="help center">Questions match your course exams: BS 7671 (18th Ed), Building Regs, GN3 (Fundamentals, Initial Verification, Periodic) and the PAT Code of Practice. Always check the book – it's open book!</p>`}
+function quizV(){if(!S)return homeV();
+ if(S.done){const right=S.ans.filter((a,i)=>a===S.qs[i].a).length,pc=Math.round(right/S.qs.length*100);
+  return`<section class="card center"><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p><b>${right} of ${S.qs.length}</b> correct · ${fmt(Math.round((Date.now()-S.t0)/1000))}</p><p class="help">${pc>=80?'Great work – exam ready on these topics.':pc>=60?'Close! Review the ones you got wrong below.':'Keep going – read the explanations and try again.'}</p>
+  <div class="row"><button class="btn pri" data-go="again">Try again</button><button class="btn" data-go="home">Home</button></div></section>
+  ${S.qs.map((q,i)=>{const ok=S.ans[i]===q.a;return`<section class="card rv ${ok?'ok':'no'}"><p class="qn">${ok?'✅':'❌'} ${i+1}. ${esc(q.q)}</p>${ok?'':`<p class="you">Your answer: ${S.ans[i]==null?'(none)':esc(q.o[S.ans[i]])}</p>`}<p class="cor">Answer: <b>${esc(q.o[q.a])}</b></p><p class="exp">${esc(q.e)}</p>${q.r?`<p class="ref">📖 ${esc(q.r)}</p>`:''}</section>`}).join('')}`}
+ const q=S.qs[S.i],a=S.ans[S.i],show=S.mode==='practice'&&a!==null,last=S.i===S.qs.length-1;
+ return`<div class="qbar"><span>${S.i+1} / ${S.qs.length}</span><span class="tg">${TOPICS[q.t].i} ${esc(TOPICS[q.t].n)}</span>${S.mins?`<span id="clock" class="clock">${fmt(S.mins*60-Math.floor((Date.now()-S.t0)/1000))}</span>`:''}</div>
+ <div class="prog"><i style="width:${(S.i)/S.qs.length*100}%"></i></div>
+ <section class="card"><p class="qn">${esc(q.q)}</p>
+ <div class="opts">${q.o.map((o,k)=>`<button class="opt ${show?(k===q.a?'right':k===a?'wrong':''):(a===k?'picked':'')}" data-ans="${k}" ${show?'disabled':''}><span class="L">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
+ ${show?`<div class="fb ${a===q.a?'ok':'no'}"><b>${a===q.a?'Correct!':'Not quite.'}</b> ${esc(q.e)}${q.r?`<div class="ref">📖 ${esc(q.r)}</div>`:''}</div>`:''}</section>
+ <div class="row nav"><button class="btn" data-go="prev" ${S.i?'':'disabled'}>← Back</button>${last?`<button class="btn pri" data-go="finish">${S.mode==='practice'?'See results':'Finish & mark'}</button>`:`<button class="btn pri" data-go="next">Next →</button>`}</div>
+ ${S.mode!=='practice'?`<div class="dots">${S.qs.map((x,k)=>`<button class="dot ${k===S.i?'cur':''} ${S.ans[k]!=null?'done':''}" data-jump="${k}">${k+1}</button>`).join('')}</div>`:''}
+ <button class="btn ghost wide" data-go="quit">Quit</button>`}
+let fc=null;
+function cardsV(){const t=st.fct||'bs';if(!fc||fc.t!==t){const pool=t==='calc'?Array.from({length:15},calcQ):shuffle(QB.filter(q=>q.t===t));fc={t,pool,i:0,flip:false}}
+ const q=fc.pool[fc.i];
+ return`<div class="chips">${Object.entries(TOPICS).map(([k,v])=>`<button class="chip b ${k===t?'on':''}" data-fct="${k}">${v.i} ${esc(v.n)}</button>`).join('')}</div>
+ <p class="help center">Tap the card to flip it · ${fc.i+1} / ${fc.pool.length}</p>
+ <button class="flash ${fc.flip?'back':''}" data-go="flip">${fc.flip?`<b class="ans">${esc(q.o[0])}</b><span class="exp">${esc(q.e)}</span>${q.r?`<span class="ref">📖 ${esc(q.r)}</span>`:''}`:`<span class="qn">${esc(q.q)}</span><span class="sub">Think of the answer, then tap</span>`}</button>
+ <div class="row nav"><button class="btn" data-go="fprev" ${fc.i?'':'disabled'}>← Back</button><button class="btn pri" data-go="fnext">Next →</button></div>`}
+function statsV(){if(!st.hist.length)return`<section class="card center"><p>No results yet. Do a quiz and your scores show here.</p><button class="btn pri" data-go="daily">Start Daily 10</button></section>`;
+ const rows=Object.entries(TOPICS).map(([k,v])=>[k,v,topicStats(k)]).filter(x=>x[2]!=null).sort((a,b)=>a[2]-b[2]);
+ const last=st.hist.slice(0,14).reverse();
+ return`<section class="card"><h2>By topic</h2><p class="help">Weakest first – practise these.</p>${rows.map(([k,v,p])=>`<div class="bar"><span>${v.i} ${esc(v.n)}</span><div class="track"><i class="${p>=80?'g':p>=60?'a':'r'}" style="width:${p}%"></i></div><b>${p}%</b></div>`).join('')}
+ ${rows.length&&rows[0][2]<80?`<button class="btn pri wide" data-topic="${rows[0][0]}">Practise ${esc(rows[0][1].n)}</button>`:''}</section>
+ <section class="card"><h2>Last ${last.length} scores</h2><div class="spark">${last.map(h=>{const p=Math.round(h.right/h.n*100);return`<div class="col" title="${p}%"><i class="${p>=80?'g':p>=60?'a':'r'}" style="height:${Math.max(4,p)}%"></i><span>${p}</span></div>`}).join('')}</div></section>
+ <section class="card"><h2>History</h2>${st.hist.slice(0,30).map(h=>`<div class="hrow"><span>${new Date(h.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${esc(h.label||h.mode)}</span><b>${h.right}/${h.n}</b></div>`).join('')}
+ <button class="btn ghost wide" data-go="reset">Clear all results</button></section>`}
+function shareV(){return`<section class="card center"><h2>Share YIL Electrical Quiz</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/yil-electrical-quiz/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
+ <section class="card"><h2>About</h2><p class="help">${QB.length} written questions plus endless calculation questions. Works offline – your scores stay on this phone only. Content is a study aid; always check BS 7671, GN3 and the Code of Practice.</p></section>`}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ $('view').innerHTML=tab==='home'?homeV():tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV():shareV();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){if(b.dataset.tab==='quiz'&&!S){tab='home'}else tab=b.dataset.tab;render();return}
+ if(b.dataset.topic){const t=b.dataset.topic;start('practice',[t],10,0,{label:TOPICS[t].n});return}
+ if(b.dataset.ans!=null){answer(+b.dataset.ans);return}
+ if(b.dataset.jump!=null){S.i=+b.dataset.jump;render();return}
+ if(b.dataset.fct){st.fct=b.dataset.fct;save();fc=null;render();return}
+ const g=b.dataset.go;if(!g)return;
+ if(g==='daily')start('practice',Object.keys(TOPICS),10,0,{label:'Daily 10'});
+ else if(g==='mock')start('exam',Object.keys(TOPICS).filter(k=>k!=='calc').concat('calc'),30,45,{label:'Mock exam'});
+ else if(g==='mistakes')start('practice',[],50,0,{mistakes:true,label:'Mistakes'});
+ else if(g==='custom'){const sel=[...document.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);if(!sel.length){toast('Pick at least one topic');return}st.sel=sel;st.cn=+$('cn').value;st.cm=+$('cm').value;save();start(st.cm?'exam':'practice',sel,st.cn,st.cm,{label:'Custom test'})}
+ else if(g==='next'){S.i++;render()}else if(g==='prev'){S.i--;render()}
+ else if(g==='finish'){if(S.mode!=='practice'&&S.ans.some(a=>a==null)&&!confirmBox())return;finish()}
+ else if(g==='again'){start(S.mode,S.topics,S.qs.length,S.mins,{label:S.label})}
+ else if(g==='home'||g==='quit'){S=null;clearInterval(timer);tab='home';render()}
+ else if(g==='flip'){fc.flip=!fc.flip;render()}else if(g==='fnext'){fc.i=(fc.i+1)%fc.pool.length;fc.flip=false;render()}else if(g==='fprev'){fc.i--;fc.flip=false;render()}
+ else if(g==='reset'){if(b.dataset.sure){st.hist=[];st.wrong={};st.streak={last:null,n:0};save();render()}else{b.dataset.sure=1;b.textContent='Tap again to delete all results'}}
+ else if(g==='share'){navigator.share({title:'YIL Electrical Quiz',url:'https://stevenmitogo-nana.github.io/yil-electrical-quiz/'}).catch(()=>{})}});
+function confirmBox(){const n=S.ans.filter(a=>a==null).length;const b=document.querySelector('[data-go="finish"]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=`${n} unanswered – tap again to mark`;return false}
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>
