@@ -57,6 +57,9 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .spark{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:16px}.spark .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10.5px;color:var(--mute)}
 .spark .col i{width:100%;border-radius:4px 4px 0 0}.spark i.g{background:var(--g)}.spark i.a{background:var(--a)}.spark i.r{background:var(--r)}
 .hrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.cd{display:flex;align-items:baseline;gap:10px;margin:4px 0 8px}.cd b{font-size:40px;line-height:1;color:var(--acc,#b38600)}.cd span{font-weight:600}
+.two input[type=date]{width:100%;font:inherit;padding:10px;border:1px solid #d6d9e0;border-radius:10px;background:#fff;box-sizing:border-box;margin-top:4px}
+.gbar{height:10px;border-radius:6px;background:#eceef2;overflow:hidden;margin-top:10px}.gbar i{display:block;height:100%;background:#2e9e5b;border-radius:6px}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="stats"><span>📊</span>Scores</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
@@ -72,6 +75,7 @@ const TOPICS={
 };
 const QB=[];
 function Q(t,q,o,e,r){QB.push({t,q,o,e,r:r||''})}
+const A4R=[];
 
 // ---------- BS 7671 ----------
 Q('bs','What is the maximum disconnection time for a 230 V final circuit (up to 63 A with sockets, or up to 32 A fixed) in a TN system?',['0.4 s','0.2 s','1 s','5 s'],'Table 41.1: TN system, 230 V, final circuits – 0.4 s.','Reg 411.3.2.2 and Table 41.1');
@@ -337,6 +341,7 @@ Q('pat','A moveable appliance is one that:',['Is 18 kg or less and not fixed, or
 Q('pat','A "stationary" appliance is:',['Over 18 kg and not normally moved, e.g. a washing machine','Hand-held','Under 1 kg','Battery powered'],'Stationary: over 18 kg, not provided with a carrying handle.','CoP');
 
 // ---------- Set 3: Amendment 4 (2026) ----------
+A4R.push(QB.length);
 Q('bs','BS 7671:2018+A4:2026 (Amendment 4) was published in:',['April 2026','January 2022','July 2018','October 2024'],'A4 came out on 15 April 2026 with an orange cover. The A3 (brown) edition was withdrawn on 15 October 2026.','A4 introduction');
 Q('bs','The EAL/C&G Amendment 4 exam (BS 7671:2018+A4:2026) is:',['60 multiple-choice questions in 2 hours, open book','30 questions in 1 hour, closed book','100 questions in 3 hours, closed book','A practical assessment only'],'Open book, 60 questions, 120 minutes. Learning outcomes 4 (protection) and 5 (selection and erection) carry the most marks.','A4 exam specification');
 Q('bs','Under A4, Reg 421.1.7 requires AFDDs in which type of building (among others)?',['High-rise residential buildings','All bungalows','Agricultural barns','Detached garages'],'A4 replaced the earlier "high-risk" wording with "high-rise residential buildings".','Reg 421.1.7');
@@ -349,7 +354,7 @@ Q('bs','Under A4, is a battery storage system treated as a generating set?',['Ye
 Q('bs','A4 adds Section 545. It deals with:',['Functional earthing for information and communication technology (ICT) equipment','Earthing of caravans','Lightning protection','Main bonding of gas pipes'],'Section 545 brings in things like the main functional earthing terminal (MFET) and bonding ring conductors for ICT systems.','Section 545');
 Q('bs','In Section 545, MFET stands for:',['Main functional earthing terminal','Minimum fault earth test','Metal frame earth tape','Main fused earth terminal'],'The MFET is the terminal used for functional earthing of ICT systems.','Section 545');
 Q('bs','Under A4, an RCD protecting an EV charging point must be:',['30 mA or less, Type A, F or B, or an RDC-PD to BS IEC 62955','100 mA Type AC','300 mA time-delayed','Type AC only'],'Type AC is not acceptable. A Type A or F needs DC fault protection as well (from the charger or an RDC-DD).','Reg 722.531.3.101');
-Q('bs','Under A4, AFDDs must not be fitted on:',['Medical IT circuits in medical locations','Domestic socket circuits','Circuits in a school','Lighting circuits'],'Section 710 was updated so an AFDD cannot trip a medical IT circuit that must stay on.','Section 710');
+Q('bs','Under A4, AFDDs must not be fitted on:',['Medical IT circuits in medical locations','Domestic socket circuits','Circuits in a school','Lighting circuits'],'A4 says AFDDs must not be used in circuits fed by medical IT systems (710.421.1.7.101), and not in group 0, 1 or 2 medical locations at all (710.421.1.7).','Section 710');
 Q('bs','A buried cable without armour or an earthed metal covering must be:',['In a conduit or duct that gives equal protection against damage','Laid straight in soil with no marking','Clipped to a fence','Above ground only'],'Buried cables also need marking (cable covers or tape) and a suitable depth. A4 adds a table of buried cable requirements.','Reg 522.8.10');
 Q('bs','Reg 521.10.202: in a fire, wiring systems must be supported so they will not:',['Collapse early and trap or tangle people or firefighters','Get warm','Need a test','Change colour'],'Use metal or fire-resistant fixings. Plastic clips or trunking alone are not enough.','Reg 521.10.202');
 Q('bs','Under A4 Reg 536.4.202, an energy management system that lowers or switches off loads (e.g. EV chargers) to avoid overloading the supply is called:',['Load curtailment','Discrimination','Earth leakage','Diversity factor'],'Curtailment lets a supply cope with big loads such as EV chargers and heat pumps without a bigger supply.','Reg 536.4.202');
@@ -357,6 +362,7 @@ Q('bs','Conductor class 1 in BS EN 60228 (referenced in A4 Table 526.9.1) is:',[
 Q('bs','Which conductor classes are flexible or highly flexible?',['Classes 5 and 6','Classes 1 and 2','Class 3 only','Class 4 only'],'Fine-stranded flexible conductors may need ferrules or terminals made for them.','Reg 526.9.1');
 Q('bs','Prosumer\'s low-voltage electrical installations (those that both use and generate or store energy) are in:',['Part 8 (Chapter 82)','Part 3','Chapter 13','Appendix 6'],'Part 8 deals with installations that have local generation, storage and energy management.','Chapter 82');
 
+A4R.push(QB.length);
 // ---------- Set 3: BS 7671 Parts 1-3 ----------
 Q('bs','Which of these is OUTSIDE the scope of BS 7671?',['Railway traction equipment and rolling stock','A house rewire','A shop\'s lighting','A caravan park'],'Part 1 lists exclusions such as railway traction, equipment of aircraft and ships, lightning protection systems (BS EN 62305) and lift systems.','Reg 110.2');
 Q('bs','Lightning protection systems for buildings are covered by:',['BS EN 62305, not BS 7671','BS 7671 Part 7','Approved Document P','GS38'],'BS 7671 excludes lightning protection, but Section 443/534 still covers surge protection.','Reg 110.2');
@@ -502,6 +508,78 @@ Q('pat','A formal visual inspection without testing, done by a competent person,
 Q('pat','Which test would NOT be done on Class II equipment?',['Earth continuity','Insulation resistance','Functional check','Visual inspection'],'Class II has no protective conductor, so there is no earth to check.','CoP');
 Q('pat','Equipment that is built into furniture or a recess (e.g. integrated oven) is called:',['Built-in equipment','Hand-held','Portable','Class III'],'Categories: portable, hand-held, moveable, stationary, fixed, built-in, IT.','CoP');
 
+// ---------- Set 4: more Amendment 4 ----------
+A4R.push(QB.length);
+Q('bs','Under A4 Reg 710.421.1.7, AFDDs:',['Must not be used in group 0, 1 or 2 medical locations','Are required in all medical locations','Are only allowed in group 2','Replace RCDs in hospitals'],'An unwanted trip could cut power to medical equipment, so AFDDs are kept out of medical locations.','Reg 710.421.1.7');
+Q('bs','A4 says a group 2 medical location (e.g. an operating theatre) needs:',['Two independent power supplies and a UPS','One supply and a generator only','A TT earth only','No special supply'],'Life-support equipment must keep running if one supply fails.','Reg 710.313.1.102');
+Q('bs','Section 716 (PoE) covers extra-low voltage carried over:',['Balanced information technology (data) cables','Steel wire armoured cables','Mineral insulated cables','Overhead lines'],'For example Cat 6 cable powering a camera or wireless access point.','Reg 716.1');
+Q('bs','Under A4 Reg 570.6.3, a location or enclosure for stationary batteries must be:',['Adequately ventilated, following the maker\'s instructions','Airtight','Below ground','Painted red'],'Some batteries give off gases while charging.','Reg 570.6.3');
+Q('bs','For batteries in premises other than dwellings, A4 says the location and fire protection should take account of:',['The fire strategy of the premises','Only the client\'s choice','The nearest socket','The colour of the walls'],'In dwellings, PAS 63100 and the maker\'s instructions apply instead.','Reg 570.6.7.203');
+Q('bs','A4 Reg 570.6.8 requires battery installations to have:',['Identification notices','A 100 mA RCD','A fireman\'s switch','An AFDD'],'Notices warn people that there is a battery source that may stay live.','Reg 570.6.8');
+Q('bs','A4 Reg 422.2.2 adds clarity about:',['Cables contained within a fire-resisting enclosure in an escape route','Cable colours in bathrooms','EV charger heights','PAT intervals'],'Reg 422.2 was also changed to better define a protected escape route.','Reg 422.2.2');
+Q('bs','A4 adds Figure A53.2. It helps with:',['Choosing compatible RCD types when they are connected in series','Sizing cables in insulation','Bathroom zones','Joist notching'],'For example a Type AC or A RCD upstream may be affected by DC leakage that a Type B downstream allows.','Figure A53.2');
+Q('bs','Under A4 Reg 551.7.2.2, the switchgear assembly fed by a generating set or battery must be chosen to:',['Avoid overload when both supply and generator feed it','Look tidy','Be made of plastic','Have no main switch'],'The busbars could carry the supply current plus the generator current.','Reg 551.7.2.2');
+Q('bs','From 16 October 2026, the EAL BS 7671 on-screen exam is:',['Only available in the Amendment 4 version','Available to Amendment 3 or 4','Closed book','Replaced by a practical'],'Between April and October 2026 learners could choose either; now only A4.','EAL A4 update');
+Q('bs','Do electricians who already hold an 18th Edition qualification need to resit because of A4?',['No – existing qualifications stay valid','Yes, within 6 months','Only if they do EICRs','Only if they work on EV chargers'],'Inspection and testing qualifications don\'t need retaking either.','A4 Q&A');
+Q('bs','The main themes of Amendment 4 include:',['Energy efficiency, modern installations and prosumer installations','Only cable colours','Only bathroom zones','Abolishing RCDs'],'Prosumer installations both use and produce or store electricity.','A4 Q&A');
+
+A4R.push(QB.length);
+// ---------- Set 4: Initial Verification maths ----------
+Q('iv','A conductor 10 m long measures 10 Ω. What is the resistance of the same conductor 20 m long?',['20 Ω','10 Ω','5 Ω','40 Ω'],'Resistance goes up in direct proportion to length.','GN3 / R ∝ L');
+Q('iv','A 10 mm² copper bonding conductor (1.83 mΩ/m) is 40 m long. Its resistance is about:',['0.07 Ω','0.73 Ω','0.007 Ω','7.3 Ω'],'1.83 × 40 ÷ 1000 = 0.073 Ω.','GN3 Table B1');
+Q('iv','A lighting circuit in 1.5/1.0 mm² T&E (30.20 mΩ/m) is 30 m long. R1+R2 at 20 °C is about:',['0.91 Ω','0.30 Ω','9.06 Ω','0.45 Ω'],'30.20 × 30 ÷ 1000 = 0.906 Ω. Multiply by 1.2 if comparing at 70 °C operating temperature.','GN3 Table B1');
+Q('iv','A radial in 2.5/1.5 mm² T&E (19.51 mΩ/m) has R1+R2 of 0.39 Ω. About how long is it?',['20 m','39 m','10 m','7.6 m'],'Length = 0.39 × 1000 ÷ 19.51 ≈ 20 m.','GN3 Table B1');
+Q('iv','A 6 mm² SWA cable has a separate 6 mm² cpc (6.16 mΩ/m for the pair). For a 40 m run, R1+R2 is about:',['0.25 Ω','2.46 Ω','0.12 Ω','0.62 Ω'],'6.16 × 40 ÷ 1000 = 0.246 Ω.','GN3 Table B1');
+Q('iv','A 2.5/1.5 mm² ring has r1 = 0.50 Ω. What should rn be?',['About 0.50 Ω','About 0.83 Ω','About 0.25 Ω','About 1.00 Ω'],'Line and neutral are the same size and length, so the same resistance.','GN3');
+Q('iv','For the same ring (r1 = 0.50 Ω, 2.5/1.5 mm²), r2 should be about:',['0.83 Ω','0.50 Ω','0.30 Ω','1.25 Ω'],'The 1.5 mm² cpc has about 1.67 times the resistance: 0.50 × 1.67 ≈ 0.83 Ω.','GN3');
+Q('iv','Same ring: r1 = rn = 0.50 Ω. The step 2 reading at each socket (L–N cross-connected) should be about:',['0.25 Ω','0.50 Ω','1.00 Ω','0.125 Ω'],'(0.50 + 0.50) ÷ 4 = 0.25 Ω.','GN3');
+Q('iv','Same ring: r1 = 0.50 Ω, r2 = 0.83 Ω. The step 3 reading (R1+R2) at each socket should be about:',['0.33 Ω','1.33 Ω','0.67 Ω','0.21 Ω'],'(0.50 + 0.83) ÷ 4 ≈ 0.33 Ω. Record the highest value on the schedule.','GN3');
+Q('iv','A 2.5 mm² conductor measures 7.41 mΩ/m. If r1 of a ring is 0.50 Ω, the ring is about how long?',['67 m','50 m','135 m','37 m'],'0.50 × 1000 ÷ 7.41 ≈ 67 m.','GN3 Table B1');
+Q('iv','A 4.6 kW load on 230 V is fed by 20 m of cable with 18 mV/A/m. The voltage drop is about:',['7.2 V','3.6 V','0.72 V','16.6 V'],'Ib = 4600 ÷ 230 = 20 A. VD = 18 × 20 × 20 ÷ 1000 = 7.2 V (within 11.5 V).','Appendix 4');
+Q('iv','A sub-main already drops 4 V. What is the most a LIGHTING final circuit fed from it may drop (public supply)?',['2.9 V','6.9 V','7.5 V','11.5 V'],'3% of 230 V = 6.9 V total; 6.9 − 4 = 2.9 V.','Appendix 12');
+Q('iv','Three circuits read 200 MΩ, 100 MΩ and 50 MΩ L–E. Tested together, the reading would be about:',['28.6 MΩ','350 MΩ','116 MΩ','50 MΩ'],'Insulation resistances combine in parallel: 1 ÷ (1/200 + 1/100 + 1/50) ≈ 28.6 MΩ. The total is always lower than the lowest.','GN3');
+Q('iv','A circuit has a B32 MCB (Table 41.3 max Zs 1.37 Ω) and Ze is 0.35 Ω. Using the 80% rule, the most R1+R2 can be is about:',['0.75 Ω','1.02 Ω','1.10 Ω','0.35 Ω'],'0.8 × 1.37 = 1.10 Ω measured max; 1.10 − 0.35 = 0.75 Ω.','GN3 / Table 41.3');
+Q('iv','An earth electrode test gives 60 Ω, 64 Ω and 62 Ω. The value of RA is:',['62 Ω (the average)','64 Ω (the highest)','60 Ω (the lowest)','186 Ω (the total)'],'Average the three readings once they agree closely.','GN3');
+Q('iv','At 70 °C operating temperature, R1+R2 values at 20 °C are multiplied by about:',['1.20','0.80','1.06','2.0'],'Copper resistance rises with temperature.','GN3 Table B3');
+
+// ---------- Set 4: Basic theory ----------
+Q('fit','230 V across a fault of 0.23 Ω would drive a current of about:',['1000 A','53 A','230 A','100 A'],'I = V ÷ R = 230 ÷ 0.23 = 1000 A.','Ohm\'s law');
+Q('fit','With Ze = 0.2 Ω on a 230 V supply, the prospective earth fault current at the origin is about:',['1.15 kA','46 A','230 A','11.5 kA'],'PEFC = U0 ÷ Ze = 230 ÷ 0.2 = 1150 A.','GN3');
+Q('fit','A 6 kW oven on 230 V draws about:',['26 A','6 A','13 A','38 A'],'I = P ÷ V = 6000 ÷ 230 ≈ 26.1 A. Roughly 4.35 A per kW.','P = V × I');
+Q('fit','Two 10 Ω resistors in parallel have a total resistance of:',['5 Ω','20 Ω','10 Ω','100 Ω'],'Equal resistors in parallel: one value divided by how many.','Series & parallel');
+Q('fit','If a conductor\'s cross-sectional area is doubled (same length), its resistance:',['Halves','Doubles','Stays the same','Goes up four times'],'Resistance is inversely proportional to area.','R = ρL/A');
+Q('fit','In a series circuit, the current is:',['The same through every part','Shared between branches','Zero at the end','Highest at the load'],'In parallel circuits the voltage is the same across each branch instead.','Series & parallel');
+Q('fit','An ammeter is connected:',['In series with the load','In parallel with the load','Across the supply','Between L and E'],'A voltmeter goes in parallel (across) the load.','Measuring');
+
+// ---------- Set 4: Building Regulations ----------
+Q('br','The functional requirements (Parts A to S) are set out in which part of the Building Regulations 2010?',['Schedule 1','Schedule 2','Regulation 7','Regulation 3'],'Schedule 1 holds the requirements; Approved Documents explain ways to meet them.','Building Regulations 2010');
+Q('br','Building work is defined in:',['Regulation 3 of the Building Regulations 2010','Schedule 1','Approved Document P','The Building Act 1984 only'],'Regulation 3 covers erection, extension, material alteration, controlled services and so on.','Regulation 3');
+Q('br','Buildings that are exempt from Building Regulations (e.g. some small detached buildings) are listed in:',['Schedule 2 (seven classes)','Schedule 1','Approved Document M','Regulation 7'],'For example small detached buildings with no sleeping accommodation, and some conservatories and carports.','Schedule 2');
+Q('br','Regulation 4 says building work must be done so that it:',['Meets Schedule 1 and does not make other parts of the building less compliant','Is finished in 30 days','Uses only British products','Is approved by the DNO'],'Work must not leave a building worse than before in relation to the requirements.','Regulation 4');
+Q('br','When chasing a wall for flush conduit, a vertical chase should be no deeper than:',['One third of the wall thickness','Half the wall thickness','One sixth of the wall thickness','50 mm always'],'Horizontal chases no deeper than one sixth.','AD A');
+Q('br','A horizontal chase in a wall should be no deeper than:',['One sixth of the wall thickness','One third of the wall thickness','Half the wall thickness','Any depth'],'Horizontal chases weaken walls more, so the limit is smaller.','AD A');
+Q('br','Which is NOT a special location under Approved Document P?',['A kitchen','A room with a bath or shower','A swimming pool','A sauna'],'Kitchens are not special locations; work there is only notifiable if it is a new circuit or CU change.','AD P');
+Q('br','Which method is NOT suitable for a cable buried in a garden?',['PVC twin and earth laid straight in the soil','SWA cable at suitable depth with marker tape','Cable in a suitable duct with marking','Armoured cable with cable covers'],'Buried cables need armour or equivalent protection and marking.','BS 7671 / AD P');
+Q('br','A pond pump in a garden falls under Part P when:',['It is supplied from the dwelling\'s electrical installation','It is battery powered','It is solar only with no connection','Never'],'Part P covers gardens and outbuildings fed from the dwelling.','AD P');
+Q('br','Who is the best person to ask for definitive fire separation requirements of walls in a new dwelling?',['The building control body','The client','The wholesaler','The DNO'],'Building control decides compliance with Part B.','AD B');
+Q('br','The main aim of building control is to:',['Protect the health and safety of people in and around buildings','Check prices','Approve electricians\' wages','Sell materials'],'Plus energy efficiency and access where the regulations require.','Building Act 1984');
+Q('br','Approved Document M guidance on switch and socket heights applies to:',['New dwellings','All rewires','Only offices','Only listed buildings'],'For rewires, don\'t make accessibility worse.','AD M');
+Q('br','When might an electrician need Approved Document A?',['When notching or drilling joists, or chasing walls','When choosing cable colours','When testing RCDs','When filling in an EIC'],'AD A covers structure.','AD A');
+
+// ---------- Set 4: PAT ----------
+Q('pat','A hairdryer is which type of equipment?',['Hand-held','Moveable','Stationary','Fixed'],'Hand-held means held in the hand during normal use.','CoP');
+Q('pat','The "front-line defence" for equipment safety is:',['The user check','The formal visual inspection','The combined inspection and test','The annual test'],'Users look at the plug, flex and casing before each use.','CoP');
+Q('pat','An ES1 energy source (BS EN 62368-1) does not exceed:',['30 V AC','12 V AC','50 V AC','110 V AC'],'ES1 is the lowest energy class, safe to touch.','CoP');
+Q('pat','Which equipment class should not be used without specific guidance?',['Class 0I','Class I','Class II','Class II FE'],'Class 0I has basic insulation with an earth terminal but a non-earthed flex – rare and risky in the UK.','CoP');
+Q('pat','The usual insulation resistance test voltage for PAT is:',['500 V DC','500 V AC','250 V AC','1000 V AC'],'250 V DC can be used for equipment with surge protection or electronics.','CoP');
+Q('pat','IPXXC protects against access with:',['A tool of 2.5 mm diameter','A finger','A 1 mm wire','The back of a hand'],'IPXXA hand, IPXXB finger, IPXXC 2.5 mm tool, IPXXD 1 mm wire.','CoP / BS EN 60529');
+Q('pat','An enclosure provides:',['Basic protection','Fault protection','Both basic and fault protection','Electrical separation'],'Basic protection stops contact with live parts in normal use.','CoP / BS 7671');
+Q('pat','ELV for ripple-free DC does not exceed:',['120 V','50 V','110 V','230 V'],'ELV: up to 50 V AC or 120 V ripple-free DC.','BS 7671 Part 2');
+
+// mark Amendment 4 questions (for A4 flashcards)
+for(let i=0;i<A4R.length;i+=2)for(let j=A4R[i];j<A4R[i+1];j++)QB[j].a4=1;
+QB.forEach(q=>{if(/\bA4\b|Amendment 4/.test(q.q+' '+q.e+' '+q.r))q.a4=1});
+
 // ---------- calculation questions (new numbers each time) ----------
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],rd=(x,d=2)=>Math.round(x*10**d)/10**d;
 const MOHM={'1.0/1.0':36.20,'1.5/1.0':30.20,'2.5/1.5':19.51,'4.0/1.5':16.71,'6.0/2.5':10.49,'10/4.0':6.44};
@@ -550,7 +628,7 @@ function start(mode,topics,n,mins,opt){const qs=build(topics,n,opt);if(!qs.lengt
  clearInterval(timer);if(mins)timer=setInterval(tick,1000);tab='quiz';render()}
 function tick(){if(!S||S.done){clearInterval(timer);return}const left=S.mins*60-Math.floor((Date.now()-S.t0)/1000);const el=$('clock');if(el)el.textContent=fmt(left);if(left<=0){finish()}}
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function answer(k){const q=S.qs[S.i];if(S.mode==='practice'&&S.ans[S.i]!==null)return;S.ans[S.i]=k;
+function answer(k){const q=S.qs[S.i];if(S.mode==='practice'&&S.ans[S.i]!==null)return;if(S.ans[S.i]===null){if(!st.day||st.day.d!==today())st.day={d:today(),n:0};st.day.n++;save()}S.ans[S.i]=k;
  if(S.mode==='practice'){const ok=k===q.a;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}save()}render()}
 function finish(){if(!S||S.done)return;S.done=true;clearInterval(timer);
  const by={};let right=0;S.qs.forEach((q,i)=>{const ok=S.ans[i]===q.a;if(ok)right++;(by[q.t]=by[q.t]||[0,0])[1]++;if(ok)by[q.t][0]++;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}});
@@ -558,12 +636,20 @@ function finish(){if(!S||S.done)return;S.done=true;clearInterval(timer);
 
 // ---------- views ----------
 function topicStats(t){let r=0,n=0;st.hist.forEach(h=>{const b=h.by&&h.by[t];if(b){r+=b[0];n+=b[1]}});return n?Math.round(r/n*100):null}
+function daysTo(d){const a=new Date(today()+'T00:00'),b=new Date(d+'T00:00');return Math.round((b-a)/864e5)}
+function goalV(){const g=st.goal||20,n=st.day&&st.day.d===today()?st.day.n:0,pc=Math.min(100,Math.round(n/g*100));const ex=st.exam,dl=ex?daysTo(ex):null;
+ return`<section class="card"><h2>🎯 My exam &amp; daily goal</h2>
+ ${ex?`<div class="cd"><b>${dl>0?dl:dl===0?'Today!':'Done'}</b><span>${dl>0?(dl===1?'day':'days')+' to your exam':dl===0?'Good luck – take the book!':'exam date has passed'}</span></div>`:'<p class="help">Add your exam date to see a countdown.</p>'}
+ <div class="two"><label>Exam date<input type="date" id="exd" value="${ex||''}"></label><label>Daily goal<select id="gl">${[10,20,30,50,60].map(v=>`<option value="${v}" ${v===g?'selected':''}>${v} questions</option>`).join('')}</select></label></div>
+ <div class="gbar"><i style="width:${pc}%"></i></div><p class="help">${n>=g?`✅ Goal done today – ${n} answered. Nice work!`:`Today: ${n} of ${g} answered${dl>0&&ex?` · ${Math.max(0,g-n)} to go`:''}`}</p></section>`}
 function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(st.wrong).length;
  return`<section class="card hero"><div><div class="big">${st.streak.last===today()?'🔥 '+st.streak.n:st.streak.n?'🔥 '+st.streak.n:'👋'}</div><div class="sub">${st.streak.n?'day streak':'Start your first quiz'}</div></div><div><div class="big">${st.hist.length}</div><div class="sub">quizzes done</div></div><div><div class="big">${st.hist.length?Math.round(st.hist.slice(0,10).reduce((a,h)=>a+h.right/h.n,0)/Math.min(10,st.hist.length)*100)+'%':'–'}</div><div class="sub">last 10 average</div></div></section>
+ ${goalV()}
  <section class="card"><h2>Quick start</h2>
  <button class="btn pri wide" data-go="daily">⚡ Daily 10 – mixed questions</button>
  <button class="btn wide" data-go="mock">⏱️ Mock exam – 30 questions, 45 min</button>
  <button class="btn wide" data-go="a4exam">📕 BS 7671 A4 exam – 60 questions, 2 hours</button>
+ <button class="btn wide" data-go="a4cards">🆕 Amendment 4 changes – flashcards (${QB.filter(q=>q.a4).length})</button>
  <button class="btn wide" data-go="mistakes" ${wrongN?'':'disabled'}>🔁 Review my mistakes (${wrongN})</button></section>
  <section class="card"><h2>Practise a topic</h2><p class="help">Tap a topic for 10 questions with instant answers and where to find it in the book.</p>
  <div class="tgrid">${Object.entries(TOPICS).map(([k,v])=>{const p=topicStats(k),c=k==='calc'?'∞':QB.filter(q=>q.t===k).length;return`<button class="tile" data-topic="${k}"><span class="ti">${v.i}</span><b>${esc(v.n)}</b><span class="sub">${esc(v.d)}</span><span class="meta">${c} questions${p!=null?` · <b class="${p>=80?'g':p>=60?'a':'r'}">${p}%</b>`:''}</span></button>`}).join('')}</div></section>
@@ -571,7 +657,7 @@ function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(
  <div class="chips">${Object.entries(TOPICS).map(([k,v])=>`<label class="chip"><input type="checkbox" data-sel="${k}" ${sel.includes(k)?'checked':''}><span>${v.i} ${esc(v.n)}</span></label>`).join('')}</div>
  <div class="two"><label>Questions<select id="cn">${[10,20,30,40,50].map(n=>`<option ${n===(st.cn||20)?'selected':''}>${n}</option>`).join('')}</select></label><label>Timer<select id="cm">${[[0,'No timer'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'60 min'],[90,'90 min']].map(([v,l])=>`<option value="${v}" ${v===(st.cm||0)?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <button class="btn pri wide" data-go="custom">Start test</button></section>
- <p class="help center">Questions match your course exams: BS 7671 (18th Ed), Building Regs, GN3 (Fundamentals, Initial Verification, Periodic) and the PAT Code of Practice. Always check the book – it's open book!</p>`}
+ <p class="help center">Questions match your course exams: BS 7671 (18th Ed + Amendment 4), Building Regs, GN3 (Fundamentals, Initial Verification, Periodic) and the PAT Code of Practice. Always check the book – it's open book!</p>`}
 function quizV(){if(!S)return homeV();
  if(S.done){const right=S.ans.filter((a,i)=>a===S.qs[i].a).length,pc=Math.round(right/S.qs.length*100);
   return`<section class="card center"><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p><b>${right} of ${S.qs.length}</b> correct · ${fmt(Math.round((Date.now()-S.t0)/1000))}</p><p class="help">${pc>=80?'Great work – exam ready on these topics.':pc>=60?'Close! Review the ones you got wrong below.':'Keep going – read the explanations and try again.'}</p>
@@ -587,9 +673,9 @@ function quizV(){if(!S)return homeV();
  ${S.mode!=='practice'?`<div class="dots">${S.qs.map((x,k)=>`<button class="dot ${k===S.i?'cur':''} ${S.ans[k]!=null?'done':''}" data-jump="${k}">${k+1}</button>`).join('')}</div>`:''}
  <button class="btn ghost wide" data-go="quit">Quit</button>`}
 let fc=null;
-function cardsV(){const t=st.fct||'bs';if(!fc||fc.t!==t){const pool=t==='calc'?Array.from({length:15},calcQ):shuffle(QB.filter(q=>q.t===t));fc={t,pool,i:0,flip:false}}
+function cardsV(){const t=st.fct||'bs';if(!fc||fc.t!==t){const pool=t==='calc'?Array.from({length:15},calcQ):t==='a4'?QB.filter(q=>q.a4):shuffle(QB.filter(q=>q.t===t));fc={t,pool,i:0,flip:false}}
  const q=fc.pool[fc.i];
- return`<div class="chips">${Object.entries(TOPICS).map(([k,v])=>`<button class="chip b ${k===t?'on':''}" data-fct="${k}">${v.i} ${esc(v.n)}</button>`).join('')}</div>
+ return`<div class="chips"><button class="chip b ${t==='a4'?'on':''}" data-fct="a4">🆕 A4 changes</button>${Object.entries(TOPICS).map(([k,v])=>`<button class="chip b ${k===t?'on':''}" data-fct="${k}">${v.i} ${esc(v.n)}</button>`).join('')}</div>
  <p class="help center">Tap the card to flip it · ${fc.i+1} / ${fc.pool.length}</p>
  <button class="flash ${fc.flip?'back':''}" data-go="flip">${fc.flip?`<b class="ans">${esc(q.o[0])}</b><span class="exp">${esc(q.e)}</span>${q.r?`<span class="ref">📖 ${esc(q.r)}</span>`:''}`:`<span class="qn">${esc(q.q)}</span><span class="sub">Think of the answer, then tap</span>`}</button>
  <div class="row nav"><button class="btn" data-go="fprev" ${fc.i?'':'disabled'}>← Back</button><button class="btn pri" data-go="fnext">Next →</button></div>`}
@@ -613,6 +699,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.fct){st.fct=b.dataset.fct;save();fc=null;render();return}
  const g=b.dataset.go;if(!g)return;
  if(g==='daily')start('practice',Object.keys(TOPICS),10,0,{label:'Daily 10'});
+ else if(g==='a4cards'){st.fct='a4';save();fc=null;tab='cards';render()}
  else if(g==='a4exam')start('exam',['bs'],60,120,{label:'BS 7671 A4 exam'});
  else if(g==='mock')start('exam',Object.keys(TOPICS).filter(k=>k!=='calc').concat('calc'),30,45,{label:'Mock exam'});
  else if(g==='mistakes')start('practice',[],50,0,{mistakes:true,label:'Mistakes'});
@@ -626,6 +713,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='share'){navigator.share({title:'YIL Electrical Quiz',url:'https://stevenmitogo-nana.github.io/yil-electrical-quiz/'}).catch(()=>{})}});
 function confirmBox(){const n=S.ans.filter(a=>a==null).length;const b=document.querySelector('[data-go="finish"]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=`${n} unanswered – tap again to mark`;return false}
 render();
+
+document.addEventListener('change',e=>{if(e.target.id==='exd'){st.exam=e.target.value||null;save();render()}else if(e.target.id==='gl'){st.goal=+e.target.value;save();render()}});
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
