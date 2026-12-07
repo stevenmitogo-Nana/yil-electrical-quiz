@@ -646,7 +646,7 @@ function goalV(){const g=st.goal||20,n=st.day&&st.day.d===today()?st.day.n:0,pc=
 function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(st.wrong).length;
  return`<section class="card hero"><div><div class="big">${st.streak.last===today()?'🔥 '+st.streak.n:st.streak.n?'🔥 '+st.streak.n:'👋'}</div><div class="sub">${st.streak.n?'day streak':'Start your first quiz'}</div></div><div><div class="big">${st.hist.length}</div><div class="sub">quizzes done</div></div><div><div class="big">${st.hist.length?Math.round(st.hist.slice(0,10).reduce((a,h)=>a+h.right/h.n,0)/Math.min(10,st.hist.length)*100)+'%':'–'}</div><div class="sub">last 10 average</div></div></section>
  ${goalV()}
- <section class="card"><h2>🔧 Hands-on practice</h2><p class="help">Real jobs like on site: drag the conductors onto terminals, fit bonding clamps, place the tester probes, set the tester dial, put the steps in order and spot defects. Beginner, Intermediate or Expert.</p><button class="btn pri wide" data-pxgo="inst">🛠️ Installation job (random)</button><button class="btn pri wide" data-pxgo="test">🧪 Testing job (random)</button><button class="btn wide" data-tab="prac">All hands-on jobs ➜</button></section>
+ <section class="card"><h2>🔧 Hands-on practice</h2><p class="help">Real jobs like on site: drag the conductors onto terminals, fit bonding clamps, place the tester probes, set the tester dial, put the steps in order and spot defects. Beginner, Intermediate or Expert.</p><button class="btn pri wide" data-pxgo="inst:ix">🖐️ Installation workbench (drag &amp; connect)</button><button class="btn pri wide" data-pxgo="test:ix">🖐️ Testing workbench (probes &amp; tester)</button><button class="btn wide" data-tab="prac">All hands-on jobs ➜</button></section>
  <section class="card"><h2>Quick start</h2>
  <button class="btn pri wide" data-go="daily">⚡ Daily 10 – mixed questions</button>
  <button class="btn wide" data-go="mock">⏱️ Mock exam – 30 questions, 45 min</button>
@@ -1153,7 +1153,11 @@ const EXX={
  t16:sc=>{const r=lastNum(sc.steps[1].e,'Ω');return[[1,IXS.cu(false)],[2,IXS.probe('Measure R1+R2 at the new socket (L linked to cpc at the board)',scSock('L','E','R1+R2 is measured L–E with the link fitted'),(Math.round((+r+0.35)*100)/100)+' Ω','Red in L, black in E.','Line and earth.','Ring R1+R2 at the connection point plus the spur.','GN3')]]}
 };
 function ixAugment(sc){const f=EXX[sc.id];if(!f)return sc;let add;try{add=f(sc)}catch(e){console.warn(e);return sc}
- add.sort((a,b)=>b[0]-a[0]).forEach(([at,st])=>sc.steps.splice(Math.min(at,sc.steps.length),0,...(Array.isArray(st)?st:[st])));return sc}
+ add.sort((a,b)=>b[0]-a[0]).forEach(([at,st])=>sc.steps.splice(Math.min(at,sc.steps.length),0,...(Array.isArray(st)?st:[st])));
+ // activities first: hands-on step, question, hands-on, question… (each kind keeps its own order)
+ const A=sc.steps.filter(x=>x.k),Q=sc.steps.filter(x=>!x.k),out=[];while(A.length||Q.length){if(A.length)out.push(A.shift());if(A.length&&A[0].k==='wire'&&out[out.length-1].k==='dial')out.push(A.shift());if(Q.length)out.push(Q.shift())}
+ sc.steps=PX_ONLYIX?out.filter(x=>x.k):out;return sc}
+let PX_ONLYIX=false;
 // ---- runtime ----
 let IXD=null,IXE={};
 const ixSt=()=>PX.ix||(PX.ix={pos:{},xy:{},mis:0,chk:0,sel:[],dial:null,msg:'',res:null,ord:null});
@@ -1247,11 +1251,13 @@ const PLV={b:['🟢','Beginner','Step-by-step guidance on every step, feedback a
 const PMODE={inst:['🛠️','Installation practice',INST],test:['🧪','Testing & initial verification',TEST]};
 function pst(){if(!st.prac)st.prac={hist:[],recent:{inst:[],test:[]},lvl:'b'};return st.prac}
 function pxShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pxStart(mode,idx){const p=pst(),list=PMODE[mode][2];let k=idx;
+function pxStart(mode,idx,only){PX_ONLYIX=!!only;const p=pst(),list=PMODE[mode][2];let k=idx;
  if(k==null){const rec=p.recent[mode]||[];let pool=list.map((_,n)=>n).filter(n=>!rec.includes(n));if(!pool.length)pool=list.map((_,n)=>n);k=pool[Math.floor(Math.random()*pool.length)]}
  p.recent[mode]=[k,...(p.recent[mode]||[]).filter(x=>x!==k)].slice(0,Math.min(8,list.length-1));
- const sc=ixAugment(list[k]());sc.steps=sc.steps.map(s=>{if(s.k)return s;const c=s.o[0];const o=pxShuf([...new Set(s.o)]);return{...s,o,a:o.indexOf(c)}});
- PX={mode,lvl:p.lvl,sc,k,i:0,ans:[],hint:false,picked:null,ix:null};save();tab='prac';render()}
+ let sc=ixAugment(list[k]());
+ if(only&&idx==null){const used=[k],parts=[sc.t];let guard=0;while(sc.steps.length<6&&guard++<20){const j=Math.floor(Math.random()*list.length);if(used.includes(j))continue;used.push(j);const x=ixAugment(list[j]());if(!x.steps.length)continue;parts.push(x.t);sc.steps.push(...x.steps)}
+  sc={id:'wb_'+mode,i:'🖐️',t:(mode==='inst'?'Installation':'Testing')+' workbench session',setup:'A mix of hands-on tasks from these jobs: '+parts.join(' • ')+'. Do each task as you would on site.',steps:sc.steps}}sc.steps=sc.steps.map(s=>{if(s.k)return s;const c=s.o[0];const o=pxShuf([...new Set(s.o)]);return{...s,o,a:o.indexOf(c)}});
+ PX={mode,only:!!only,lvl:p.lvl,sc,k,i:0,ans:[],hint:false,picked:null,ix:null};save();tab='prac';render()}
 function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=PX.sc,s=sc.steps[PX.i],L=PX.lvl,n=sc.steps.length;
  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>${sc.i} ${esc(sc.t)}</b><span class="chip">${PLV[L][0]} ${PLV[L][1]}</span></div>
  <div class="prog"><div style="width:${PX.i/n*100}%"></div></div><p class="help">Step ${PX.i+1} of ${n}</p>
@@ -1268,19 +1274,19 @@ function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=P
 function pracEnd(){const sc=PX.sc,n=sc.steps.length,sc0=PX.ans.reduce((a,x)=>a+x.pts,0),pc=Math.round(sc0/n*100);
  let h=`<div class="card"><h2>🏁 Job complete</h2><p><b>${sc.i} ${esc(sc.t)}</b> – ${PLV[PX.lvl][0]} ${PLV[PX.lvl][1]}</p><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p class="help">${pc>=80?'Great work – try a harder level or a new job.':pc>=60?'Good – review the steps below and try again.':'Keep practising – use Beginner level to follow the guidance.'}</p></div><div class="card"><h3>Step review</h3>`;
  sc.steps.forEach((s,j)=>{const a=PX.ans[j];if(s.k){h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. 🖐️ ${esc(s.q)}</b><br>${a.ok?'✅ Activity done correctly':'❌ Activity not fully right'}${a.mis?` – ${a.mis} wrong move(s)`:''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`;return}h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. ${esc(s.q)}</b><br>Your answer: ${esc(s.o[a.pick])}${a.pts<1?'<br>Correct: <b>'+esc(s.o[s.a])+'</b>':''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`});
- h+=`</div><button class="btn pri wide" data-pxgo="${PX.mode}">🎲 New random job</button><button class="btn wide" data-pxagain="1">🔁 Same job, new numbers</button><button class="btn wide" data-pxquit="1">🔧 Hands-on menu</button>`;return h}
+ h+=`</div><button class="btn pri wide" data-pxgo="${PX.mode}${PX.only?':ix':''}">🎲 New random job</button><button class="btn wide" data-pxagain="1">🔁 Same job, new numbers</button><button class="btn wide" data-pxquit="1">🔧 Hands-on menu</button>`;return h}
 function pracHome(){const p=pst();let h=`<div class="card"><h2>🔧 Hands-on practice</h2><p class="help">Work through real jobs step by step, like on site. Each job has new numbers every time and a random job is picked each time you start.</p>
  <p><b>Choose your level</b></p><div class="chips">${Object.entries(PLV).map(([k,v])=>`<button class="chip ${p.lvl===k?'on':''}" data-pxlvl="${k}">${v[0]} ${v[1]}</button>`).join('')}</div><p class="help">${PLV[p.lvl][2]}</p></div>`;
  Object.entries(PMODE).forEach(([m,[ic,nm,list]])=>{const done=p.hist.filter(x=>x.mode===m);const best=done.length?Math.max(...done.map(x=>x.pc)):null;
-  h+=`<div class="card"><h3>${ic} ${nm}</h3><p class="help">${list.length} different jobs${done.length?` · ${done.length} done · best ${best}%`:''}</p><button class="btn pri wide" data-pxgo="${m}">🎲 Start a random job</button>
+  h+=`<div class="card"><h3>${ic} ${nm}</h3><p class="help">${list.length} different jobs${done.length?` · ${done.length} done · best ${best}%`:''}</p><button class="btn pri wide" data-pxgo="${m}:ix">🖐️ Workbench – activities only</button><button class="btn wide" data-pxgo="${m}">🎲 Full job (activities + questions)</button>
   <details><summary>Pick a specific job</summary>${list.map((f,k)=>{const s=f();const b=done.filter(x=>x.id===s.id).map(x=>x.pc);return`<button class="btn wide" style="text-align:left" data-pxpick="${m}:${k}">${s.i} ${esc(s.t)}${b.length?` <small>(best ${Math.max(...b)}%)</small>`:''}</button>`}).join('')}</details></div>`});
  if(p.hist.length)h+=`<div class="card"><h3>Recent jobs</h3>${p.hist.slice(0,8).map(x=>`<div class="rv ${x.pc>=80?'ok':'no'}">${x.d} · ${PLV[x.lvl][0]} ${esc(x.t)} – <b>${x.pc}%</b></div>`).join('')}</div>`;
  return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pxgo],[data-pxpick],[data-pxlvl],[data-pxans],[data-pxhint],[data-pxnext],[data-pxquit],[data-pxagain]');if(!b)return;e.stopPropagation();const d=b.dataset;
  if(d.pxlvl){pst().lvl=d.pxlvl;save();render();return}
- if(d.pxgo){PX=null;pxStart(d.pxgo);return}
+ if(d.pxgo){PX=null;const[m,o]=d.pxgo.split(':');pxStart(m,null,o==='ix');return}
  if(d.pxpick){const[m,k]=d.pxpick.split(':');pxStart(m,+k);return}
- if(d.pxagain){const m=PX.mode,k=PX.k;pxStart(m,k);return}
+ if(d.pxagain){const m=PX.mode,k=PX.k;pxStart(m,k,PX.only);return}
  if(d.pxquit){PX=null;render();return}
  if(!PX)return;
  if(d.pxhint){PX.hint=true;render();return}
