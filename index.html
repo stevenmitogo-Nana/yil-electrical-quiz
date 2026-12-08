@@ -61,6 +61,13 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .two input[type=date]{width:100%;font:inherit;padding:10px;border:1px solid #d6d9e0;border-radius:10px;background:#fff;box-sizing:border-box;margin-top:4px}
 .gbar{height:10px;border-radius:6px;background:#eceef2;overflow:hidden;margin-top:10px}.gbar i{display:block;height:100%;background:#2e9e5b;border-radius:6px}
 .pimg{width:100%;max-width:420px;display:block;margin:8px auto;background:#fff;border-radius:8px}
+
+.where{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(179,134,0,.10);border:1px solid rgba(179,134,0,.35);font-size:.92em}
+.where>b{display:block;margin-bottom:4px}
+.wbk{font-weight:700;margin-top:6px}
+.wpath{margin:2px 0 4px;line-height:1.45}.wpath span{opacity:.55;padding:0 2px}
+.wpg{display:block;font-size:.9em;opacity:.9}.wpg input{width:5.5em;padding:4px 6px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;font:inherit}
+.wnote{margin:6px 0 0;font-size:.85em;opacity:.7}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="prac"><span>🔧</span>Hands-on</button><button data-tab="stats"><span>📊</span>Scores</button><button data-tab="share"><span>📤</span>Share</button></nav><div id="toast" role="status"></div>
@@ -581,6 +588,57 @@ Q('pat','ELV for ripple-free DC does not exceed:',['120 V','50 V','110 V','230 V
 for(let i=0;i<A4R.length;i+=2)for(let j=A4R[i];j<A4R[i+1];j++)QB[j].a4=1;
 QB.forEach(q=>{if(/\bA4\b|Amendment 4/.test(q.q+' '+q.e+' '+q.r))q.a4=1});
 
+// Where to find each answer: book + Part/Chapter/Section path built from the question's reference
+const BS_PART={1:'Part 1 Scope, object and fundamental principles',2:'Part 2 Definitions',3:'Part 3 Assessment of general characteristics',4:'Part 4 Protection for safety',5:'Part 5 Selection and erection of equipment',6:'Part 6 Inspection and testing',7:'Part 7 Special installations or locations',8:'Part 8 Functional requirements'};
+const BS_CH={11:'Scope',12:'Object and effects',13:'Fundamental principles',31:'Purpose, supplies and structure',32:'Classification of external influences',33:'Compatibility',34:'Maintainability',35:'Safety services',36:'Continuity of service',41:'Protection against electric shock',42:'Protection against thermal effects',43:'Protection against overcurrent',44:'Protection against voltage disturbances and EMI',46:'Isolation and switching',51:'Common rules',52:'Wiring systems',53:'Protection, isolation, switching, control and monitoring',54:'Earthing arrangements and protective conductors',55:'Other equipment',56:'Safety services',57:'Stationary secondary batteries',82:'Prosumer’s low-voltage electrical installations',64:'Initial verification',65:'Periodic inspection and testing'};
+const BS_SEC={411:'Automatic disconnection of supply (ADS)',412:'Double or reinforced insulation',413:'Electrical separation',414:'SELV and PELV',415:'Additional protection',421:'Protection against fire',422:'Locations with particular risks of fire',423:'Protection against burns',433:'Protection against overload current',434:'Protection against fault current',443:'Protection against overvoltages (surge)',444:'Measures against electromagnetic disturbances',461:'Isolation and switching – general',462:'Isolation',463:'Functional switching',464:'Switching off for mechanical maintenance',465:'Emergency switching',521:'Types of wiring system',522:'Selection for external influences',523:'Current-carrying capacity',524:'Cross-sectional area of conductors',525:'Voltage drop',526:'Electrical connections',527:'Limiting the spread of fire',528:'Proximity to other services',531:'Devices for fault protection by ADS',533:'Devices for overcurrent protection',534:'Surge protective devices',537:'Isolation and switching devices',541:'Earthing – general',542:'Earthing arrangements',543:'Protective conductors',544:'Protective bonding conductors',551:'Low voltage generating sets',559:'Luminaires and lighting installations',642:'Initial inspection',643:'Testing',644:'Certification for initial verification',651:'Periodic inspection – general',652:'Frequency of inspection',653:'Periodic reporting',701:'Bathrooms and shower rooms',702:'Swimming pools and fountains',703:'Saunas',704:'Construction and demolition sites',705:'Agricultural and horticultural premises',706:'Conducting locations with restricted movement',708:'Caravan / camping parks',709:'Marinas',710:'Medical locations',711:'Exhibitions, shows and stands',716:'ELV via ICT cabling (e.g. Power over Ethernet)',712:'Solar PV power supply systems',714:'Outdoor lighting',715:'ELV lighting installations',717:'Mobile or transportable units',721:'Caravans and motor caravans',722:'Electric vehicle charging',729:'Operating and maintenance gangways',730:'Onshore units for inland navigation vessels',740:'Fairgrounds and amusement parks',753:'Heating cables and embedded heating'};
+const BS_APP={1:'British Standards referred to',2:'Statutory regulations and associated memoranda',3:'Time/current characteristics of protective devices',4:'Current-carrying capacity and voltage drop for cables',5:'Classification of external influences',6:'Model forms for certification and reporting',7:'Harmonized cable core colours',15:'Ring and radial final circuit arrangements (Reg 433.1)',17:'Energy efficiency'};
+const BOOKS={bs:'📕 BS 7671:2018+A4:2026 (IET Wiring Regulations)',gn3:'📗 IET Guidance Note 3 – Inspection & Testing',osg:'📘 IET On-Site Guide',cop:'📙 IET Code of Practice for In-service Inspection & Testing of Electrical Equipment',ad:'🏠 Approved Documents (Building Regulations, England)',gs38:'⚠️ HSE GS38 – Electrical test equipment',eawr:'⚖️ Electricity at Work Regulations 1989 (and HSE guidance HSR25)',bpg:'🛡️ Electrical Safety First Best Practice Guide',egbr:'📒 IET Electrician’s Guide to the Building Regulations',law:'⚖️ UK legislation (legislation.gov.uk)',calc:'🧮 Formula – any electrical science textbook / GN3'};
+const AD={A:'Structure',B:'Fire safety',E:'Resistance to the passage of sound',F:'Ventilation',J:'Combustion appliances and fuel storage',L:'Conservation of fuel and power',M:'Access to and use of buildings',P:'Electrical safety – dwellings',O:'Overheating',Q:'Security in dwellings',R:'Infrastructure for electronic communications',S:'Infrastructure for charging electric vehicles'};
+function bsPath(n){const p=[],s=String(n).split('.');const sec=+s[0].slice(0,3),ch=+s[0].slice(0,2),pt=+s[0][0];
+ if(BS_PART[pt])p.push(BS_PART[pt]);
+ if(pt===7){if(BS_SEC[sec])p.push('Section '+sec+' '+BS_SEC[sec])}
+ else{if(BS_CH[ch])p.push('Chapter '+ch+' '+BS_CH[ch]);if(s[0].length>=3&&BS_SEC[sec])p.push('Section '+sec+' '+BS_SEC[sec])}
+ return p}
+function whereV(ref,topic){const out=[],add=(b,path)=>{if(!out.some(o=>o.b===b&&o.p.join()===path.join()))out.push({b,p:path})};
+ if(!ref)return out;const r=ref;
+ // BS 7671 regulations, sections, chapters, parts, tables, appendices
+ (r.match(/\b(?:Reg(?:ulation)?s?\.?\s*)(\d{3}(?:\.\d+)*)\b/g)||[]).forEach(m=>{const n=m.match(/\d{3}(?:\.\d+)*/)[0];add('bs',bsPath(n).concat('Regulation '+n))});
+ (r.match(/\bSection\s+(\d{3})/g)||[]).forEach(m=>{const n=m.match(/\d{3}/)[0];if(/EICR|GN3/.test(r)&&!BS_SEC[+n])return;add('bs',bsPath(n))});
+ (r.match(/\bChapter\s+(\d{2})\b/g)||[]).forEach(m=>{const n=+m.match(/\d{2}/)[0];add('bs',[BS_PART[String(n)[0]],'Chapter '+n+(BS_CH[n]?' '+BS_CH[n]:'')].filter(Boolean))});
+ (r.match(/\bPart\s+([1-8])\b/g)||[]).forEach(m=>{if(/Approved|AD /.test(r))return;const n=+m.match(/\d/)[0];add('bs',[BS_PART[n]])});
+ (r.match(/\bTable\s+(\d{2})\.(\d+)/g)||[]).forEach(m=>{const t=m.match(/(\d{2})\.\d+/);const ch=+t[1];add(/GN3\s*Table/.test(r)?'gn3':'bs',[BS_PART[String(ch)[0]],'Chapter '+ch+(BS_CH[ch]?' '+BS_CH[ch]:''),'Table '+t[0]].filter(Boolean))});
+ (r.match(/\bTable\s+(\d{2})\b(?!\.)/g)||[]).forEach(m=>{const ch=+m.match(/\d{2}/)[0];add('bs',[BS_PART[String(ch)[0]],'Chapter '+ch+(BS_CH[ch]?' '+BS_CH[ch]:''),'Table '+ch].filter(Boolean))});
+ (r.match(/\bTable\s+4[A-H]\d?[a-zA-Z]*\d*/g)||[]).forEach(m=>add('bs',['Appendix 4 '+BS_APP[4],m.trim()]));
+ (r.match(/\bAppendix\s+(\d{1,2})\b/g)||[]).forEach(m=>{if(/On-Site|OSG/.test(r)&&!/BS|Reg/.test(r))return;const n=+m.match(/\d+/)[0];add('bs',['Appendices','Appendix '+n+(BS_APP[n]?' '+BS_APP[n]:'')])});
+ if(/A4 Q&A|BS 7671 Introduction|Amendment 4|A4 intro|A4 exam|A4 update/.test(r))add('bs',['Front matter – Introduction / summary of Amendment 4 changes']);
+ // other books
+ if(/GN3|Guidance Note 3/.test(r))add('gn3',[/ring/i.test(r)?'Testing – continuity of ring final circuit conductors':/temperature/i.test(r)?'Resistance tables / temperature correction factors':/insulation/i.test(r)?'Testing – insulation resistance':/inspection/i.test(r)?'Inspection – schedule/checklist of inspections':/Table B/.test(r)?'Maximum earth fault loop impedance (Zs) tables':/EICR|Section D/.test(r)?'Periodic inspection and the EICR':/Table\s+[\d.]+/.test(r)?(r.match(/GN3\s*(Table\s+[\d.]+)/)||[])[1]||(topic==='pi'?'Periodic inspection and testing chapter':'Initial verification – tests in the order they are done'):topic==='pi'||/65/.test(r)?'Periodic inspection and testing chapter':topic==='iv'||/64/.test(r)?'Initial verification – tests in the order they are done':'Use the contents page for this topic']);
+ if(/On-Site Guide|OSG/.test(r))add('osg',[/Appendix A/.test(r)?'Appendix A – maximum demand and diversity':'Use the contents page for this topic']);
+ if(/CoP|Code of Practice/.test(r))add('cop',[/Table/.test(r)?'Tables of test limits and inspection frequencies':'Use the contents page for this topic (formal visual inspection, combined inspection & test, test limits)']);
+ (r.match(/(?:Approved Document|AD)\s+([A-Z])\b/g)||[]).forEach(m=>{const L=m.slice(-1);add('ad',['Approved Document '+L+(AD[L]?' – '+AD[L]:'')].concat(/Table\s+\d/.test(r)&&L==='P'?[r.match(/Table\s+[\d.]+/)[0]]:[]))});
+ if(/Approved Documents|Building Regulations|Building Act/.test(r)&&!/Electrician/.test(r)&&!out.some(o=>o.b==='ad'))add('ad',[/Building Act/.test(r)?'Building Act 1984 (the parent Act)':/Reg\s*\d+/.test(r)?'Building Regulations 2010, '+r.match(/Reg\s*\d+/)[0].replace('Reg','Regulation'):'Building Regulations 2010 and the Approved Documents']);
+ if(/^Regulation\s+\d+/.test(r)&&topic==='br')add('ad',['Building Regulations 2010, '+r.match(/^Regulation\s+\d+/)[0]]);
+ if(/2020 Regulations|Private Rented/.test(r))add('law',['Electrical Safety Standards in the Private Rented Sector (England) Regulations 2020']);
+ if(/PUWER/.test(r))add('law',['Provision and Use of Work Equipment Regulations 1998 (PUWER)']);
+ if(/EICR/.test(r)&&!out.some(o=>o.b==='bs'&&/Appendix 6/.test(o.p.join())))add('bs',['Appendices','Appendix 6 Model forms for certification and reporting','Electrical Installation Condition Report']);
+ if(/Safe isolation/i.test(r)&&!out.some(o=>o.b==='gs38'))add('gs38',['Safe isolation procedure (also HSE HSR25 on EAWR Reg 12–14)']);
+ if(/^BS\s*\d{4}/.test(r))add('bs',['Appendix 1 British Standards referred to',r.match(/BS\s*\d+/)[0]]);
+ if(/Figure\s+A?\d/.test(r))add('bs',['List of figures at the front',r.match(/Figure\s+\S+/)[0]]);
+ if(/GS ?38/.test(r))add('gs38',[/isolation/.test(r)?'Test probes & leads + safe isolation procedure':'Test probes, leads and voltage indicators']);
+ if(/EAWR/.test(r)){const m=r.match(/Reg\s*(\d+)(\(\d\))?/);add('eawr',[m?'Regulation '+m[1]+(m[2]||'')+({4:' – Systems, work activities and protective equipment',12:' – Means for cutting off supply and isolation',13:' – Precautions for work on dead equipment',14:' – Work on or near live conductors',16:' – Persons to be competent'}[+m[1]]||''):'Regulations 4–16']) }
+ if(/Best Practice Guide|BPG/.test(r))add('bpg',[(r.match(/(?:Best Practice Guide|BPG)\s*\d+/)||[r])[0]]);
+ if(/Electrician'?’?s Guide/.test(r))add('egbr',['Use the contents page for this topic']);
+ if(/BS EN\s*[\d-]+/.test(r))add('bs',['Appendix 1 British Standards referred to',r.match(/BS EN\s*[\d\-/]+/)[0]]);
+ if(!out.length&&(topic==='calc'||/[=×÷²]|law|parallel|Series/.test(r)))add('calc',[r]);
+ if(/Schedule\s+\d/.test(r))add('ad',['Building Regulations 2010, '+r.match(/Schedule\s+\d/)[0]]);
+ if(!out.length&&(topic==='fit'||topic==='iv'))add('gn3',[topic==='pi'?'Periodic inspection and testing chapter':'Initial verification – tests in the order they are done','Look up: '+r]);
+ if(!out.length)add('bs',['Use the index at the back for: '+r]);
+ return out}
+function pageKey(b,p){return b+'|'+p[p.length-1]}
+function whereHTML(q){const w=whereV(q.r,q.t);if(!w.length)return'';st.pages=st.pages||{};
+ return`<div class="where"><b>📍 Where to find it</b>${w.map(x=>{const k=pageKey(x.b,x.p),pg=st.pages[k]||'';return`<div class="wbk">${BOOKS[x.b]}</div><div class="wpath">${x.p.map(esc).join(' <span>›</span> ')}</div>${x.b==='calc'?'':`<label class="wpg">Page in my book: <input data-pg="${esc(k)}" value="${esc(pg)}" inputmode="numeric" placeholder="add page" size="6">${pg?' ✔':''}</label>`}`}).join('')}<p class="wnote">Reference given: ${esc(q.r)}</p></div>`}
+
 // ---------- calculation questions (new numbers each time) ----------
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],rd=(x,d=2)=>Math.round(x*10**d)/10**d;
 const MOHM={'1.0/1.0':36.20,'1.5/1.0':30.20,'2.5/1.5':19.51,'4.0/1.5':16.71,'6.0/2.5':10.49,'10/4.0':6.44};
@@ -664,13 +722,15 @@ function quizV(){if(!S)return homeV();
  if(S.done){const right=S.ans.filter((a,i)=>a===S.qs[i].a).length,pc=Math.round(right/S.qs.length*100);
   return`<section class="card center"><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p><b>${right} of ${S.qs.length}</b> correct · ${fmt(Math.round((Date.now()-S.t0)/1000))}</p><p class="help">${pc>=80?'Great work – exam ready on these topics.':pc>=60?'Close! Review the ones you got wrong below.':'Keep going – read the explanations and try again.'}</p>
   <div class="row"><button class="btn pri" data-go="again">Try again</button><button class="btn" data-go="home">Home</button></div></section>
-  ${S.qs.map((q,i)=>{const ok=S.ans[i]===q.a;return`<section class="card rv ${ok?'ok':'no'}"><p class="qn">${ok?'✅':'❌'} ${i+1}. ${esc(q.q)}</p>${ok?'':`<p class="you">Your answer: ${S.ans[i]==null?'(none)':esc(q.o[S.ans[i]])}</p>`}<p class="cor">Answer: <b>${esc(q.o[q.a])}</b></p><p class="exp">${esc(q.e)}</p>${q.r?`<p class="ref">📖 ${esc(q.r)}</p>`:''}</section>`}).join('')}`}
+  <section class="card"><h3>📋 Answer review</h3><p class="help">Every question with your answer, the correct answer, why, and where it is in the book. Page numbers change between printings, so the app shows the exact Part › Chapter › Section › Regulation. Type the page from <b>your</b> copy once – it is saved on this phone and shown for every future question with that reference.</p>
+  <div class="row"><button class="btn ${S.rvw?'':'pri'}" data-go="rvall">All (${S.qs.length})</button><button class="btn ${S.rvw?'pri':''}" data-go="rvwrong">Wrong only (${S.qs.length-right})</button></div></section>
+  ${S.qs.map((q,i)=>{const ok=S.ans[i]===q.a;if(S.rvw&&ok)return'';return`<section class="card rv ${ok?'ok':'no'}"><p class="qn">${ok?'✅':'❌'} ${i+1}. ${esc(q.q)}</p><p class="you">Your answer: <b>${S.ans[i]==null?'(not answered)':esc(q.o[S.ans[i]])}</b> ${ok?'– correct':'– wrong'}</p><p class="cor">Correct answer: <b>${esc(q.o[q.a])}</b></p><p class="exp">💡 ${esc(q.e)}</p>${whereHTML(q)}</section>`}).join('')}`}
  const q=S.qs[S.i],a=S.ans[S.i],show=S.mode==='practice'&&a!==null,last=S.i===S.qs.length-1;
  return`<div class="qbar"><span>${S.i+1} / ${S.qs.length}</span><span class="tg">${TOPICS[q.t].i} ${esc(TOPICS[q.t].n)}</span>${S.mins?`<span id="clock" class="clock">${fmt(S.mins*60-Math.floor((Date.now()-S.t0)/1000))}</span>`:''}</div>
  <div class="prog"><i style="width:${(S.i)/S.qs.length*100}%"></i></div>
  <section class="card"><p class="qn">${esc(q.q)}</p>
  <div class="opts">${q.o.map((o,k)=>`<button class="opt ${show?(k===q.a?'right':k===a?'wrong':''):(a===k?'picked':'')}" data-ans="${k}" ${show?'disabled':''}><span class="L">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
- ${show?`<div class="fb ${a===q.a?'ok':'no'}"><b>${a===q.a?'Correct!':'Not quite.'}</b> ${esc(q.e)}${q.r?`<div class="ref">📖 ${esc(q.r)}</div>`:''}</div>`:''}</section>
+ ${show?`<div class="fb ${a===q.a?'ok':'no'}"><b>${a===q.a?'Correct!':'Not quite.'}</b> ${esc(q.e)}${whereHTML(q)}</div>`:''}</section>
  <div class="row nav"><button class="btn" data-go="prev" ${S.i?'':'disabled'}>← Back</button>${last?`<button class="btn pri" data-go="finish">${S.mode==='practice'?'See results':'Finish & mark'}</button>`:`<button class="btn pri" data-go="next">Next →</button>`}</div>
  ${S.mode!=='practice'?`<div class="dots">${S.qs.map((x,k)=>`<button class="dot ${k===S.i?'cur':''} ${S.ans[k]!=null?'done':''}" data-jump="${k}">${k+1}</button>`).join('')}</div>`:''}
  <button class="btn ghost wide" data-go="quit">Quit</button>`}
@@ -708,6 +768,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='custom'){const sel=[...document.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);if(!sel.length){toast('Pick at least one topic');return}st.sel=sel;st.cn=+$('cn').value;st.cm=+$('cm').value;save();start(st.cm?'exam':'practice',sel,st.cn,st.cm,{label:'Custom test'})}
  else if(g==='next'){S.i++;render()}else if(g==='prev'){S.i--;render()}
  else if(g==='finish'){if(S.mode!=='practice'&&S.ans.some(a=>a==null)&&!confirmBox())return;finish()}
+ else if(g==='rvall'||g==='rvwrong'){S.rvw=g==='rvwrong';render()}
  else if(g==='again'){start(S.mode,S.topics,S.qs.length,S.mins,{label:S.label})}
  else if(g==='home'||g==='quit'){S=null;clearInterval(timer);tab='home';render()}
  else if(g==='flip'){fc.flip=!fc.flip;render()}else if(g==='fnext'){fc.i=(fc.i+1)%fc.pool.length;fc.flip=false;render()}else if(g==='fprev'){fc.i--;fc.flip=false;render()}
@@ -716,7 +777,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function confirmBox(){const n=S.ans.filter(a=>a==null).length;const b=document.querySelector('[data-go="finish"]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=`${n} unanswered – tap again to mark`;return false}
 render();
 
-document.addEventListener('change',e=>{if(e.target.id==='exd'){st.exam=e.target.value||null;save();render()}else if(e.target.id==='gl'){st.goal=+e.target.value;save();render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.pg!=null){st.pages=st.pages||{};const v=e.target.value.trim();if(v)st.pages[e.target.dataset.pg]=v;else delete st.pages[e.target.dataset.pg];save();toast('Page saved');return}if(e.target.id==='exd'){st.exam=e.target.value||null;save();render()}else if(e.target.id==='gl'){st.goal=+e.target.value;save();render()}});
 
 // ===== Hands-on: INSTALLATION scenarios (BS 7671:2018+A4:2026, OSG/GN3 values) =====
 // Each scenario is a function returning {id,t,i,setup,steps:[{g:guidance,h:hint,q,o:[correct,...wrong],e:explanation,r:ref,img}]}
