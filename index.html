@@ -875,8 +875,10 @@ document.addEventListener('change',e=>{if(e.target.dataset.pg!=null){st.pages=st
 
 // Backup & restore (file stays on the phone / your own Drive – nothing online)
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let BDL=null;try{const cl=window.claude;if(cl&&typeof cl.use==='function')cl.use('downloads').then(d=>{BDL=d}).catch(()=>{})}catch(e){}
 function bakV(){const d=st.lastBak;return`<section class="card"><h2>💾 Backup</h2><p class="help">Your scores, mistakes list and page numbers are saved on this phone only. Save a backup file now and then (to Files or Google Drive) so you don't lose them if you change or reset your phone. ${d?'Last backup: '+new Date(d).toLocaleDateString('en-GB')+'.':'No backup yet.'}</p><div class="row"><button class="btn pri" data-bak="save">Save backup file</button><button class="btn" data-bak="load">Restore from file</button></div><input type="file" id="bakin" accept=".json,application/json,text/plain" hidden></section>`}
 async function bakSave(){st.lastBak=new Date().toISOString();save();const name='yil-quiz-backup-'+today()+'.json',txt=JSON.stringify(st);
+ if(BDL){try{await BDL.save({filename:name,data:txt});toast('Backup file saved')}catch(e){toast('Not saved')}render();return}
  const ua=navigator.userAgent,mobile=/iPhone|iPad|iPod|Android/i.test(ua)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
  if(mobile&&navigator.share){try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});toast('Backup saved');render();return}}catch(e){if(e&&e.name==='AbortError')return}}
  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup file saved');render()}
