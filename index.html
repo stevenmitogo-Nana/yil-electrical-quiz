@@ -87,6 +87,8 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .eodots{display:flex;gap:4px;align-items:center}.eodots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--g);display:inline-block}.eodots i.on{background:var(--g)}.eodots small{color:var(--mute);margin-left:4px}
 .eob{display:flex;gap:4px}.eorow.now b{color:var(--c2)}
 .eolock{opacity:.45;position:relative}.tile.eolock::after{content:'🔒';position:absolute;top:6px;right:8px;font-size:16px}
+
+.annot{border:2px dashed #b38600;background:rgba(179,134,0,.08);border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.annot b{color:#b38600}.annin{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.annrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="prac"><span>🔧</span>Hands-on</button><button data-tab="tools"><span>🧰</span>Tools</button><button data-tab="stats"><span>📊</span>Scores</button></nav><div id="toast" role="status"></div>
@@ -1703,7 +1705,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 
 // ===== Hands-on practice runner: 3 levels, random scenarios =====
 let PX=null; // {mode,lvl,sc,i,ans:[],hint:false,done:false}
-const PLV={b:['🟢','Beginner','Step-by-step guidance on every step, feedback after each answer'],i:['🟠','Intermediate','No guidance – tap 💡 Hint if stuck (half marks). Feedback after each step'],e:['🔴','Expert','No guidance, no hints. Results and explanations only at the end']};
+const PLV={b:['🟢','Beginner','Step-by-step guidance on every step, ✍️ shows when to write a result down, feedback after each answer'],i:['🟠','Intermediate','No guidance – tap 💡 Hint if stuck (half marks). Feedback after each step'],e:['🔴','Expert','No guidance, no hints. Results and explanations only at the end']};
 const PMODE={design:['📐','Circuit design – calculate, choose, connect',DESIGN],inst:['🛠️','Installation practice',INST],test:['🧪','Testing & initial verification',TEST]};
 function pst(){if(!st.prac)st.prac={hist:[],recent:{inst:[],test:[]},lvl:'b'};return st.prac}
 function pxShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1715,12 +1717,18 @@ function pxStart(mode,idx,only){PX_ONLYIX=!!only;const p=pst(),list=PMODE[mode][
  if(only&&idx==null&&mode!=='inst'){const used=[k],parts=[sc.t];let guard=0;while(sc.steps.length<6&&guard++<20){const j=Math.floor(Math.random()*list.length);if(used.includes(j))continue;used.push(j);const x=ixAugment(list[j]());if(!x.steps.length)continue;parts.push(x.t);sc.steps.push(...x.steps)}
   sc={id:'wb_'+mode,i:'🖐️',t:(mode==='inst'?'Installation':'Testing')+' workbench session',setup:'A mix of hands-on tasks from these jobs: '+parts.join(' • ')+'. Do each task as you would on site.',steps:sc.steps}}sc.steps=sc.steps.map(s=>{if(s.k)return s;const c=s.o[0];const o=pxShuf([...new Set(s.o)]);return{...s,o,a:o.indexOf(c)}});
  PX={mode,only:!!only,lvl:p.lvl,sc,k,i:0,ans:[],hint:false,picked:null,ix:null};save();tab='prac';render()}
+// ✍️ Annotate helper: tells the learner when a result must be written down, and where
+const ANN=[[/observation|\bC[123]\b|\bFI\b|code this/i,'the observations section, with a code for each one'],[/\bZe\b/,'the supply characteristics box: Ze in Ω'],[/\bZs\b|earth fault loop/i,'the "maximum measured Zs" column'],[/electrode|\bRA\b|\bRa\b/,'the earth electrode resistance (RA) box'],[/R1\s*\+\s*R2/i,'the (R1+R2) column of the Schedule of Test Results'],[/\b(r1|rn|r2)\b|ring final|end-to-end|L–N at each socket/i,'the ring final continuity columns – r1, rn and r2'],[/insulation|MΩ|megohm/i,'the insulation resistance columns (L–L and L–E), e.g. ">200 MΩ"'],[/polarity/i,'the polarity column – a tick ✓'],[/PFC|PSCC|PEFC|Ipf|prospective fault|\bkA\b/i,'the supply characteristics box: prospective fault current in kA'],[/RCD|trips in|\bms\b/,'the RCD columns: operating time in ms and the test button ✓'],[/continuity/i,'the continuity column of the Schedule of Test Results'],[/certificate|\bEIC\b|EICR|minor works/i,'the certificate']];
+function annot(s){const all=[s.q,s.o&&s.o[s.a],s.e,s.g].join(' ');
+ const rec=/\brecord|write (it|down|the)|on the schedule|schedule of test|on the certificate|enter (it|the)/i.test(all),num=/\d\s?(MΩ|Ω|ms|kA|mA)\b|\d\s?ohm/i.test((s.o&&s.o[s.a]||'')+' '+s.q),meas=/what (reading|value|r1|zs|ze|r2|time)|expected|corrected|measured|you get/i.test(s.q);
+ if(!(rec||num||meas))return null;const CERT=ANN[ANN.length-1],R=ANN.slice(0,-1);for(const f of [s.q,s.o&&s.o[s.a],s.e,s.g]){if(!f)continue;let best=null,bi=1e9;R.forEach(x=>{const m=String(f).search(x[0]);if(m>=0&&m<bi){bi=m;best=x}});if(best)return best[1]}return CERT[0].test(all)?CERT[1]:'your test sheet'}
 function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=PX.sc,s=sc.steps[PX.i],L=PX.lvl,n=sc.steps.length;
  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>${sc.i} ${esc(sc.t)}</b><span class="chip">${PLV[L][0]} ${PLV[L][1]}</span></div>
  <div class="prog"><div style="width:${PX.i/n*100}%"></div></div><p class="help">Step ${PX.i+1} of ${n}</p>
  <details ${PX.i===0?'open':''}><summary><b>📋 Job sheet</b></summary><p>${esc(sc.setup)}</p></details>${sc.img&&PIMG[sc.img]&&!s.k?PIMG[sc.img]:''}</div><div class="card">`;
  if(s.k)return h+`<div id="pxix">${ixInner(s)}</div></div><button class="btn" data-pxquit="1">✖ Leave this job</button>`;
  if(L==='b')h+=`<div class="ref" style="border-left:4px solid #2e7d32;padding:8px;margin-bottom:8px">🧭 <b>Guidance:</b> ${esc(s.g)}</div>`;
+ const an=L==='b'?annot(s):null;if(an){PX.notes=PX.notes||{};h+=`<div class="annot"><b>✍️ Write this down</b><span>On a real job you record this result in ${esc(an)}.</span><input class="annin" data-pxnote="${PX.i}" placeholder="Practise: type what you would write" value="${esc(PX.notes[PX.i]||'')}"></div>`}
  if(L==='i'){h+=PX.hint?`<div class="ref" style="border-left:4px solid #b38600;padding:8px;margin-bottom:8px">💡 ${esc(s.h)}</div>`:(PX.picked==null?`<button class="btn" data-pxhint="1">💡 Hint (half marks)</button>`:'')}
  h+=`<p class="qn">${esc(s.q)}</p>`;
  s.o.forEach((o,j)=>{let cls='opt';if(PX.picked!=null&&L!=='e'){if(j===s.a)cls+=' right';else if(j===PX.picked)cls+=' wrong'}else if(PX.picked===j)cls+=' picked';
@@ -1731,6 +1739,7 @@ function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=P
 function pracEnd(){const sc=PX.sc,n=sc.steps.length,sc0=PX.ans.reduce((a,x)=>a+x.pts,0),pc=Math.round(sc0/n*100);
  let h=`<div class="card"><h2>🏁 Job complete</h2><p><b>${sc.i} ${esc(sc.t)}</b> – ${PLV[PX.lvl][0]} ${PLV[PX.lvl][1]}</p><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p class="help">${pc>=80?'Great work – try a harder level or a new job.':pc>=60?'Good – review the steps below and try again.':'Keep practising – use Beginner level to follow the guidance.'}</p></div><div class="card"><h3>Step review</h3>`;
  sc.steps.forEach((s,j)=>{const a=PX.ans[j];if(s.k){h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. 🖐️ ${esc(s.q)}</b><br>${a.ok?'✅ Activity done correctly':'❌ Activity not fully right'}${a.mis?` – ${a.mis} wrong move(s)`:''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`;return}h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. ${esc(s.q)}</b><br>Your answer: ${esc(s.o[a.pick])}${a.pts<1?'<br>Correct: <b>'+esc(s.o[s.a])+'</b>':''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`});
+ const nk=Object.keys(PX.notes||{}).filter(k=>PX.notes[k]&&String(PX.notes[k]).trim());if(nk.length)h+=`</div><div class="card"><h3>✍️ What you wrote down</h3>${nk.map(k=>{const st0=sc.steps[k];return`<div class="annrow"><b>${+k+1}. ${esc(st0.q)}</b><span>You wrote: <b>${esc(PX.notes[k])}</b></span><span class="help">Correct: ${esc(st0.o[st0.a])} → ${esc(annot(st0)||'')}</span></div>`}).join('')}`;
  h+=`</div><button class="btn pri wide" data-pxgo="${PX.mode}${PX.only?':ix':''}">🎲 New random job</button><button class="btn wide" data-pxagain="1">🔁 Same job, new numbers</button><button class="btn wide" data-pxquit="1">🔧 Hands-on menu</button>`;return h}
 function pracHome(){const p=pst();let h=`<div class="card"><h2>🔧 Hands-on practice</h2><p class="help">Work through real jobs step by step, like on site. Each job has new numbers every time and a random job is picked each time you start.</p>
  <p><b>Choose your level</b></p><div class="chips">${Object.entries(PLV).map(([k,v])=>`<button class="chip ${p.lvl===k?'on':''}" data-pxlvl="${k}">${v[0]} ${v[1]}</button>`).join('')}</div><p class="help">${PLV[p.lvl][2]}</p></div>`;
@@ -1751,6 +1760,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pxgo],[dat
  if(d.pxnext){nextStep();return}
 },true);
 function nextStep(){PX.i++;PX.picked=null;PX.hint=false;PX.ix=null;if(PX.i>=PX.sc.steps.length){PX.done=true;const n=PX.sc.steps.length,pc=Math.round(PX.ans.reduce((a,x)=>a+x.pts,0)/n*100);const p=pst();p.hist.unshift({d:today(),mode:PX.mode,id:PX.sc.id,t:PX.sc.t,lvl:PX.lvl,pc});p.hist=p.hist.slice(0,100);save()}render();scrollTo(0,0)}
+
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pxnote!=null&&PX){PX.notes=PX.notes||{};PX.notes[t.dataset.pxnote]=t.value;save()}});
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
