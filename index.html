@@ -79,6 +79,8 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .tlscroll{overflow-x:auto}.tlscroll .cin{min-width:60px;padding:4px!important}
 .code-C1{border-left:5px solid #d22}.code-C2{border-left:5px solid #e80}.code-C3{border-left:5px solid #2a6}.code-FI{border-left:5px solid #36c}
 .pbtn{border:1px solid #8886;border-radius:20px;padding:6px 10px;background:transparent;color:inherit;font:inherit}.pbtn small{opacity:.7}
+
+.srch{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.srch .ans{font-weight:700;color:#1f7a3a}.srch .ref{font-size:13px;opacity:.8}
 </style></head>
 <body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="prac"><span>🔧</span>Hands-on</button><button data-tab="tools"><span>🧰</span>Tools</button><button data-tab="stats"><span>📊</span>Scores</button></nav><div id="toast" role="status"></div>
@@ -836,7 +838,7 @@ function statsV(){if(!st.hist.length)return`<section class="card center"><p>No r
 function shareV(){return`<section class="card center"><h2>Share YIL Electrical Quiz</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/yil-electrical-quiz/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">${QB.length} written questions plus endless calculation questions. Works offline – your scores stay on this phone only. Content is a study aid; always check BS 7671, GN3 and the Code of Practice.</p></section>`}
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- $('view').innerHTML=tab==='home'?homeV():tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
+ $('view').innerHTML=tab==='home'?homeV().replace('</section>','</section>'+(typeof srchV==='function'?srchV():'')):tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){if(b.dataset.tab==='quiz'&&!S){tab='home'}else tab=b.dataset.tab;render();return}
  if(b.dataset.topic){const t=b.dataset.topic;start('practice',[t],10,0,{label:TOPICS[t].n});return}
@@ -884,6 +886,13 @@ async function bakSave(){st.lastBak=new Date().toISOString();save();const name='
  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup file saved');render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bak]');if(!b)return;if(b.dataset.bak==='save')bakSave();else $('bakin').click()});
 document.addEventListener('change',e=>{if(e.target.id!=='bakin'||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.hist))throw 0;st=Object.assign(blank(),o);save();toast('Restored ✓');render()}catch(x){toast('That is not a YIL Quiz backup file')}};r.readAsText(e.target.files[0])});
+
+// Search all written questions by keyword (answer, explanation and where to look)
+function srchV(){return`<section class="card"><h2>🔎 Search questions</h2><input id="qsrch" type="search" placeholder="e.g. RCD, Zs, bathroom zones, 411.3.3" autocomplete="off" style="width:100%"><div id="qres"></div></section>`}
+function srchRun(v){const box=$('qres');if(!box)return;v=v.trim().toLowerCase();if(v.length<2){box.innerHTML='';return}
+ const words=v.split(/\s+/),hit=QB.filter(q=>{const t=(q.q+' '+q.o.join(' ')+' '+q.e+' '+q.r).toLowerCase();return words.every(w=>t.includes(w))});
+ box.innerHTML=`<p class="help">${hit.length} question${hit.length===1?'':'s'} found${hit.length>25?' – showing 25, add another word to narrow it':''}</p>`+hit.slice(0,25).map(q=>`<div class="srch"><b>${esc(q.q)}</b><span class="ans">✅ ${esc(q.o[0])}</span><span class="help">${esc(q.e)}</span>${q.r?`<span class="ref">📖 ${esc(q.r)}</span>`:''}</div>`).join('')}
+document.addEventListener('input',e=>{if(e.target.id==='qsrch'){clearTimeout(srchRun.t);const v=e.target.value;srchRun.t=setTimeout(()=>srchRun(v),150)}});
 
 // ===== Tools: 22 calculators, 12 quick reference cards, 9 utilities (offline) =====
 let TLS={sec:'calc',id:null};
