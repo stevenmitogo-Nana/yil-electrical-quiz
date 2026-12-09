@@ -104,6 +104,7 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .fldone{border-color:#22c55e}.flsym{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.flsym td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.flsym td:first-child{width:56px;font-family:ui-monospace,monospace}
 .flk{color:var(--c2,#b45309)}.flex{background:color-mix(in srgb,#22c55e 9%,var(--card));border-radius:10px;padding:10px 12px;margin:8px 0}.flex ol{margin:6px 0 0;padding-left:20px}
 .fltry{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.flrow{display:flex;gap:8px;margin-top:8px}.flrow input{flex:1;min-width:0;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.flrow .btn{flex:1}
+.symq{display:block;width:100%;font:16px system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:10px 0 4px;background:var(--card);color:var(--ink)}.symh{font-size:15.5px;margin:14px 0 2px}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -976,6 +977,7 @@ function learnV(){st.flearn=st.flearn||{};const L=st.flearn,done=FL.filter(f=>L[
   <div class="flbar"><i style="width:${done/FL.length*100}%"></i></div><p class="help"><b>${done}/${FL.length}</b> learned</p>
   <div class="flseg"><button class="btn sm ${flg==='all'?'pri':''}" data-flg="all">All</button>${groups.map(g=>`<button class="btn sm ${flg===g?'pri':''}" data-flg="${g}">${g}</button>`).join('')}</div>
   <button class="btn wide" data-topic="calc">🧮 Test me on formulas (10 questions)</button></section>`;
+ x+=symV();
  FL.filter(f=>flg==='all'||f.g===flg).forEach(f=>{const o=flOpen===f.id,t=FT[f.id];
   x+=`<section class="card flc ${L[f.id]?'fldone':''}"><button class="flh" data-flo="${f.id}"><span><b>${L[f.id]?'✅ ':''}${esc(f.n)}</b><span class="sub">${esc(f.g)}</span></span><span>${o?'▴':'▾'}</span></button><div class="flf">${esc(f.f)}</div>
   ${o?`<table class="flsym">${f.sym.map(([s,m,u])=>`<tr><td><b>${esc(s)}</b></td><td>${esc(m)}</td><td class="sub">${esc(u)}</td></tr>`).join('')}</table>
@@ -993,6 +995,95 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-flg],[data
  if(d.fll){st.flearn=st.flearn||{};if(st.flearn[d.fll])delete st.flearn[d.fll];else{st.flearn[d.fll]=1;toast('Learned ✔')}save();render();scrollTo(0,y);return}
  if(d.fltool){prevTab='learn';tab='tools';TLS={sec:'calc',id:d.fltool};render();scrollTo(0,0);return}
 },true);
+
+/* ===== SYMBOLS & MEANINGS ===== */
+const SYM=[
+['⚡ Electricity basics',[
+ ['P','Power – how fast energy is used','watts (W), kilowatts (kW)'],
+ ['V or U','Voltage – the electrical "pressure" that pushes current','volts (V)'],
+ ['U0','Nominal voltage between line and earth – 230 V in the UK','V'],
+ ['UL','Line voltage – between two lines of a three-phase supply, 400 V','V'],
+ ['I','Current – the flow of electricity','amps (A)'],
+ ['IL','Line current in a three-phase circuit','A'],
+ ['R','Resistance – how much a conductor opposes current','ohms (Ω)'],
+ ['Z','Impedance – total opposition to AC current (resistance + reactance)','Ω'],
+ ['X','Reactance – opposition from inductance or capacitance','Ω'],
+ ['f','Frequency – 50 Hz in the UK','hertz (Hz)'],
+ ['E','Energy – power × time','kilowatt-hours (kWh), joules (J)'],
+ ['t','Time – in formulas often the disconnection time','seconds (s), hours (h)'],
+ ['S (power)','Apparent power – volts × amps in AC','volt-amps (VA, kVA)'],
+ ['Q','Reactive power','VAr'],
+ ['pf','Power factor – true power ÷ apparent power (0 to 1)','no unit'],
+ ['cos φ','Power factor written as the cosine of the phase angle','no unit'],
+ ['φ (phi)','Phase angle between voltage and current','degrees'],
+ ['√3','Square root of 3 = 1.732 – used in three-phase formulas','no unit'],
+ ['Rt','Total resistance (or resistance at temperature t)','Ω'],
+ ['ρ (rho)','Resistivity of the material (copper ≈ 1.72 × 10⁻⁸)','Ω·m'],
+ ['α (alpha)','Temperature coefficient (copper ≈ 0.004 per °C)','per °C'],
+ ['A (area)','Cross-sectional area of a conductor','mm²'],
+ ['L','Length of the cable run','metres (m)'],
+ ['Np / Ns','Turns on the primary / secondary winding of a transformer','turns'],
+ ['Vp / Vs','Primary / secondary voltage of a transformer','V']]],
+['📐 Circuit design',[
+ ['Ib','Design current – the current the circuit is designed to carry','A'],
+ ['In','Nominal rating of the protective device (MCB, RCBO, fuse)','A'],
+ ['Iz','Current-carrying capacity of the cable as installed (after correction factors)','A'],
+ ['It','Tabulated current-carrying capacity from the cable tables (Appendix 4)','A'],
+ ['I2','Current that makes the device operate in the conventional time (overload)','A'],
+ ['Ca','Correction factor for ambient temperature','no unit'],
+ ['Cg','Correction factor for grouping (cables bunched together)','no unit'],
+ ['Ci','Correction factor for thermal insulation','no unit'],
+ ['Cc','Correction factor for BS 3036 rewirable fuses (0.725) or buried cables','no unit'],
+ ['Cf','Correction factor for semi-enclosed (rewirable) fuses','no unit'],
+ ['mV/A/m','Voltage drop per amp per metre of cable (from Appendix 4 tables)','millivolts per amp per metre'],
+ ['VD','Voltage drop along the cable','V (or % of 230 V)'],
+ ['Diversity','Allowance that not every load runs at full power at once','–']]],
+['🔁 Earth fault loop & protection',[
+ ['Zs','Earth fault loop impedance of the whole circuit','Ω'],
+ ['Ze','External earth fault loop impedance – the supply side, measured at the origin','Ω'],
+ ['R1','Resistance of the line conductor','Ω'],
+ ['R2','Resistance of the protective (earth) conductor, the CPC','Ω'],
+ ['R1+R2','Line + CPC resistance added together – measured in continuity testing','Ω'],
+ ['Rn','Resistance of the neutral conductor','Ω'],
+ ['Ia','Current that makes the protective device disconnect in the required time','A'],
+ ['Cmin','Minimum voltage factor – 0.95 – allows for low supply voltage','no unit'],
+ ['Ipf','Prospective fault current – the biggest current that could flow in a fault','A or kA'],
+ ['PSCC','Prospective short-circuit current (line to neutral)','kA'],
+ ['PEFC','Prospective earth fault current (line to earth)','kA'],
+ ['k','Factor for the conductor material and insulation in the adiabatic equation (copper PVC = 115)','–'],
+ ['S (size)','Cross-sectional area of a protective conductor from the adiabatic equation','mm²'],
+ ['CPC','Circuit protective conductor – the earth wire','–'],
+ ['RA','Sum of the resistances of the earth electrode and protective conductor (TT)','Ω'],
+ ['IΔn','Rated residual operating current of an RCD – e.g. 30 mA','mA or A'],
+ ['50 V','Maximum touch voltage allowed (RA × IΔn ≤ 50 V)','V']]],
+['🧪 Testing',[
+ ['r1','End-to-end resistance of the ring’s line conductor','Ω'],
+ ['rn','End-to-end resistance of the ring’s neutral','Ω'],
+ ['r2','End-to-end resistance of the ring’s CPC','Ω'],
+ ['MΩ','Megohms – millions of ohms – used for insulation resistance','1 MΩ = 1,000,000 Ω'],
+ ['mΩ','Milliohms – thousandths of an ohm – used in cable resistance tables','1 mΩ = 0.001 Ω'],
+ ['kA','Kiloamps – thousands of amps (fault currents)','1 kA = 1,000 A'],
+ ['mA','Milliamps – thousandths of an amp (RCDs)','30 mA = 0.03 A'],
+ ['ms','Milliseconds – RCD trip times','300 ms = 0.3 s'],
+ ['DC test voltage','Voltage the insulation tester applies – 500 V for 230/400 V circuits','V']]],
+['🔤 Units and prefixes',[
+ ['k (kilo)','× 1,000','3 kW = 3,000 W'],
+ ['M (mega)','× 1,000,000','2 MΩ = 2,000,000 Ω'],
+ ['m (milli)','÷ 1,000','30 mA = 0.03 A'],
+ ['µ (micro)','÷ 1,000,000','10 µg, 1 µF'],
+ ['W','Watt – unit of power','–'],
+ ['VA','Volt-amp – unit of apparent power','–'],
+ ['Ω','Ohm – unit of resistance and impedance','–'],
+ ['Hz','Hertz – cycles per second','–'],
+ ['kWh','Kilowatt-hour – the "unit" on an electricity bill','1 kW for 1 hour']]]
+];
+let symQ='',symOpen=false;
+function symV(){const s=symQ.trim().toLowerCase();
+ const rows=SYM.map(([g,l])=>[g,l.filter(([a,b,c])=>!s||(a+' '+b+' '+c).toLowerCase().includes(s))]).filter(([,l])=>l.length);
+ return`<section class="card"><button class="flh" data-symt="1"><span><b>🔤 What the letters mean</b><span class="sub">P = power, V = voltage, Ib, In, Iz, Zs, Ze, R1+R2… ${SYM.reduce((a,g)=>a+g[1].length,0)} symbols</span></span><span>${symOpen?'▴':'▾'}</span></button>
+ ${symOpen?`<input type="text" id="symq" class="symq" placeholder="🔍 Search a letter or word – e.g. Zs, power, Ca" value="${esc(symQ)}">${rows.map(([g,l])=>`<h3 class="symh">${esc(g)}</h3><table class="flsym">${l.map(([a,b,c])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td class="sub">${esc(c)}</td></tr>`).join('')}</table>`).join('')||'<p class="help">Nothing found.</p>'}`:''}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-symt]');if(!b)return;e.stopImmediatePropagation();symOpen=!symOpen;const y=scrollY;render();scrollTo(0,y)},true);
+document.addEventListener('input',e=>{if(e.target.id==='symq'){symQ=e.target.value;const p=e.target.selectionStart;const y=scrollY;render();scrollTo(0,y);const i=$('symq');i.focus();i.setSelectionRange(p,p)}});
 
 const NAVB=[['home', '🏠', 'Home'], ['learn', '📐', 'Learn'], ['quiz', '📝', 'Quiz'], ['cards', '🃏', 'Flashcards'], ['more', '☰', 'More']],NAVT=NAVB.map(x=>x[0]),HUBO=[['learn', '📐', 'Learn formulas'], ['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['tools', '🧰', 'Tools'], ['stats', '📊', 'Scores'], ['share', '📤', 'Share']];let prevTab='home';
 function hubO(list,cls){return`<div class="hubo ${cls||''}" style="--hn:${Math.min(4,list.length)}">${list.map(([t,i,l])=>`<button class="hubt" data-tab="${t}"><span>${i}</span>${l}</button>`).join('')}</div>`}
