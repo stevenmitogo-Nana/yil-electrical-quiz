@@ -89,9 +89,16 @@ nav button span{font-size:22px}nav button.on{color:var(--c2)}
 .eolock{opacity:.45;position:relative}.tile.eolock::after{content:'🔒';position:absolute;top:6px;right:8px;font-size:16px}
 
 .annot{border:2px dashed #b38600;background:rgba(179,134,0,.08);border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.annot b{color:#b38600}.annin{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}.annrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+
+nav button{font-size:13px!important;min-height:56px;justify-content:center;position:relative}nav button.on{font-weight:800}nav button.on::before{content:'';position:absolute;top:-6px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.backb{border:0;background:none;color:inherit;font:700 34px/1 system-ui;min-width:36px;min-height:44px;padding:0 2px 4px 0;cursor:pointer}.backb[hidden]{display:none}
+.hubo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hubo.sm{grid-template-columns:repeat(var(--hn,3),minmax(0,1fr));gap:8px}
+.hubt{border:1px solid var(--line);background:var(--card);color:var(--ink,inherit);border-radius:14px;min-height:84px;padding:10px 6px;font:700 15.5px/1.2 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
+.hubt span{font-size:28px;line-height:1}.hubo.sm .hubt{min-height:66px;font-size:13.5px;gap:4px;padding:8px 2px}.hubo.sm .hubt span{font-size:22px}.hubt:active{transform:scale(.97)}
+.qk{padding:10px!important}.qk h3{margin:2px 4px 8px;font-size:15px}
 </style></head>
-<body><header><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
-<main id="view"></main><nav><button data-tab="home"><span>🏠</span>Home</button><button data-tab="quiz"><span>📝</span>Quiz</button><button data-tab="cards"><span>🃏</span>Flashcards</button><button data-tab="prac"><span>🔧</span>Hands-on</button><button data-tab="tools"><span>🧰</span>Tools</button><button data-tab="stats"><span>📊</span>Scores</button></nav><div id="toast" role="status"></div>
+<body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
+<main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
 <script>// Question bank. Q(topic, question, [CORRECT, wrong, wrong, wrong], explanation, where-to-look)
 const TOPICS={
  bs:{n:'Wiring Regs (BS 7671)',i:'📕',d:'BS 7671:2018+A4:2026 (orange book)'},
@@ -845,9 +852,18 @@ function statsV(){if(!st.hist.length)return`<section class="card center"><p>No r
  <button class="btn ghost wide" data-go="reset">Clear all results</button></section>`}
 function shareV(){return`<section class="card center"><h2>Share YIL Electrical Quiz</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/yil-electrical-quiz/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">${QB.length} written questions plus endless calculation questions. Works offline – your scores stay on this phone only. Content is a study aid; always check BS 7671, GN3 and the Code of Practice.</p></section>`}
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- $('view').innerHTML=tab==='home'?homeV().replace('</section>','</section>'+(typeof eoV==='function'?eoV():'')+(typeof srchV==='function'?srchV():'')):tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
+
+const NAVB=[['home', '🏠', 'Home'], ['quiz', '📝', 'Quiz'], ['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['more', '☰', 'More']],NAVT=NAVB.map(x=>x[0]),HUBO=[['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['tools', '🧰', 'Tools'], ['stats', '📊', 'Scores'], ['share', '📤', 'Share']];let prevTab='home';
+function hubO(list,cls){return`<div class="hubo ${cls||''}" style="--hn:${Math.min(4,list.length)}">${list.map(([t,i,l])=>`<button class="hubt" data-tab="${t}"><span>${i}</span>${l}</button>`).join('')}</div>`}
+function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
+function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['tools', 'stats', 'share'].includes(h[0])),'sm')}</section>`}
+function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
+function render(){navR();_render0();if(tab==='home')document.getElementById('view').insertAdjacentHTML('afterbegin',quickV())}
+function _render0(){
+ $('view').innerHTML=tab==='more'?moreV():tab==='home'?homeV().replace('</section>','</section>'+(typeof eoV==='function'?eoV():'')+(typeof srchV==='function'?srchV():'')):tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'home';render();scrollTo(0,0);return}
+ if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){if(b.dataset.tab==='quiz'&&!S){tab='home'}else tab=b.dataset.tab;render();return}
  if(b.dataset.topic){const t=b.dataset.topic;start('practice',[t],10,0,{label:TOPICS[t].n});return}
  if(b.dataset.ans!=null){answer(+b.dataset.ans);return}
