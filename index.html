@@ -96,6 +96,14 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .hubt{border:1px solid var(--line);background:var(--card);color:var(--ink,inherit);border-radius:14px;min-height:84px;padding:10px 6px;font:700 15.5px/1.2 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
 .hubt span{font-size:28px;line-height:1}.hubo.sm .hubt{min-height:66px;font-size:13.5px;gap:4px;padding:8px 2px}.hubo.sm .hubt span{font-size:22px}.hubt:active{transform:scale(.97)}
 .qk{padding:10px!important}.qk h3{margin:2px 4px 8px;font-size:15px}
+
+.flbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}.flbar i{display:block;height:100%;background:var(--c2,#d4a017)}
+.flseg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.flseg .btn{flex:1 1 auto}
+.flh{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:0;cursor:pointer;gap:8px}.flh b{display:block;font-size:17px}
+.flf{font:700 16px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--c,#1e293b);color:#fff;border-radius:10px;padding:10px 12px;margin:10px 0 4px;overflow-wrap:anywhere}
+.fldone{border-color:#22c55e}.flsym{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.flsym td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.flsym td:first-child{width:56px;font-family:ui-monospace,monospace}
+.flk{color:var(--c2,#b45309)}.flex{background:color-mix(in srgb,#22c55e 9%,var(--card));border-radius:10px;padding:10px 12px;margin:8px 0}.flex ol{margin:6px 0 0;padding-left:20px}
+.fltry{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.flrow{display:flex;gap:8px;margin-top:8px}.flrow input{flex:1;min-width:0;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.flrow .btn{flex:1}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -853,14 +861,147 @@ function statsV(){if(!st.hist.length)return`<section class="card center"><p>No r
 function shareV(){return`<section class="card center"><h2>Share YIL Electrical Quiz</h2><img src="qr.svg" alt="QR code" class="qr"><p class="help">Scan to open, then Add to Home Screen.<br>stevenmitogo-nana.github.io/yil-electrical-quiz/</p>${navigator.share?'<button class="btn pri" data-go="share">Share link</button>':''}</section>
  <section class="card"><h2>About</h2><p class="help">${QB.length} written questions plus endless calculation questions. Works offline – your scores stay on this phone only. Content is a study aid; always check BS 7671, GN3 and the Code of Practice.</p></section>`}
 
-const NAVB=[['home', '🏠', 'Home'], ['quiz', '📝', 'Quiz'], ['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['more', '☰', 'More']],NAVT=NAVB.map(x=>x[0]),HUBO=[['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['tools', '🧰', 'Tools'], ['stats', '📊', 'Scores'], ['share', '📤', 'Share']];let prevTab='home';
+/* ===== LEARN THE FORMULAS ===== */
+const rp=a=>a[Math.floor(Math.random()*a.length)],r2=(x,d=2)=>Math.round(x*10**d)/10**d;
+const FL=[
+{g:'⚡ Basics',id:'ohm',n:'Ohm’s law',f:'V = I × R',sym:[['V','Voltage','volts (V)'],['I','Current','amps (A)'],['R','Resistance','ohms (Ω)']],
+ use:'The base of everything: find any one of voltage, current or resistance when you know the other two.',
+ ex:['A heater element has R = 26.5 Ω on 230 V. Find the current.','I = V ÷ R','I = 230 ÷ 26.5 = 8.68 A'],
+ tip:'Triangle: V on top, I and R underneath. Cover the one you want – V = I×R, I = V÷R, R = V÷I.',mis:'Mixing mA and A: 30 mA = 0.03 A.',tool:'ohm',
+ gen(){const R=rp([10,15,20,23,46,57.5]),V=230;return{q:`A load of ${R} Ω is connected to ${V} V. What current flows?`,a:r2(V/R),u:'A',w:[`I = V ÷ R`,`I = ${V} ÷ ${R} = ${r2(V/R)} A`]}}},
+{g:'⚡ Basics',id:'pow',n:'Power',f:'P = V × I   ·   P = I² × R   ·   P = V² ÷ R',sym:[['P','Power','watts (W)'],['V','Voltage','V'],['I','Current','A'],['R','Resistance','Ω']],
+ use:'Turn a load’s wattage into current for cable and breaker choice, or find heat lost in a cable.',
+ ex:['A 3 kW kettle on 230 V – what current?','I = P ÷ V','I = 3000 ÷ 230 = 13.04 A'],
+ tip:'"PIV" – P = I × V. Watts ÷ volts = amps.',mis:'Forgetting to change kW to W: 3 kW = 3000 W.',tool:'ohm',
+ gen(){const P=rp([2000,2500,3000,6000,7200,8500,9500]);return{q:`A ${P/1000} kW load is fed at 230 V. What is the current?`,a:r2(P/230),u:'A',w:['I = P ÷ V',`I = ${P} ÷ 230 = ${r2(P/230)} A`]}}},
+{g:'⚡ Basics',id:'kwh',n:'Energy and cost',f:'kWh = kW × hours   ·   Cost = kWh × price',sym:[['kW','Power in kilowatts','kW'],['h','Time','hours'],['price','Cost per unit','£/kWh']],
+ use:'Running costs for customers, EV charging, heaters.',
+ ex:['A 2 kW heater runs 5 hours at 25p/kWh.','kWh = 2 × 5 = 10 kWh','Cost = 10 × £0.25 = £2.50'],
+ tip:'A "unit" on the bill is 1 kWh.',mis:'Using watts not kilowatts – divide W by 1000 first.',tool:'',
+ gen(){const kw=rp([1,1.5,2,3,7.4]),h=rp([2,3,4,5,8]),p=rp([0.24,0.25,0.27,0.28]);return{q:`A ${kw} kW load runs for ${h} hours at £${p}/kWh. Cost in £?`,a:r2(kw*h*p),u:'£',w:[`kWh = ${kw} × ${h} = ${r2(kw*h)}`,`Cost = ${r2(kw*h)} × ${p} = £${r2(kw*h*p)}`]}}},
+{g:'⚡ Basics',id:'ser',n:'Resistors in series and parallel',f:'Series: Rt = R1 + R2 + …   ·   Parallel: 1/Rt = 1/R1 + 1/R2 + …',sym:[['Rt','Total resistance','Ω'],['R1, R2','Each resistance','Ω']],
+ use:'Cable lengths add in series; circuits and insulation readings combine in parallel (total goes DOWN).',
+ ex:['Two 20 Ω resistors in parallel.','Two equal: Rt = R ÷ 2','Rt = 20 ÷ 2 = 10 Ω (or product ÷ sum = 400 ÷ 40)'],
+ tip:'Two in parallel: (R1 × R2) ÷ (R1 + R2). Parallel total is always smaller than the smallest one.',mis:'Adding parallel resistances like series ones.',tool:'',
+ gen(){const a=rp([10,20,30,40,60]),b=rp([15,20,30,60,90]);return{q:`${a} Ω and ${b} Ω are connected in parallel. Total resistance?`,a:r2(a*b/(a+b)),u:'Ω',w:['Rt = (R1 × R2) ÷ (R1 + R2)',`Rt = (${a} × ${b}) ÷ (${a} + ${b}) = ${r2(a*b/(a+b))} Ω`]}}},
+{g:'⚡ Basics',id:'pf',n:'Power factor',f:'pf = P ÷ S = cos φ   ·   S = V × I',sym:[['P','True power','W'],['S','Apparent power','VA'],['pf','Power factor','0 to 1']],
+ use:'Motors and fluorescent/LED drivers draw more current than their watts suggest.',
+ ex:['A motor uses 1800 W and draws 10 A at 230 V.','S = 230 × 10 = 2300 VA','pf = 1800 ÷ 2300 = 0.78'],
+ tip:'Heaters and kettles have pf = 1 (resistive).',mis:'Using watts as VA for motors – current is higher.',tool:'pfcr',
+ gen(){const I=rp([8,10,12,15]),P=rp([1500,1700,1800,2000]);const S=230*I;return{q:`A load uses ${P} W and draws ${I} A at 230 V. Power factor?`,a:r2(P/S),u:'',w:[`S = 230 × ${I} = ${S} VA`,`pf = ${P} ÷ ${S} = ${r2(P/S)}`]}}},
+{g:'📐 Design',id:'ib',n:'Design current Ib',f:'Ib = P ÷ (U × pf)      (single phase)',sym:[['Ib','Design current of the circuit','A'],['P','Load power','W'],['U','Supply voltage','230 V'],['pf','Power factor','1 for heaters']],
+ use:'Step 1 of every circuit design.',
+ ex:['A 9.5 kW shower.','Ib = 9500 ÷ 230','Ib = 41.3 A → needs at least a 45 A device'],
+ tip:'Showers, cookers and EV chargers are the big ones – always calculate.',mis:'Rounding Ib down – always choose the device above it.',tool:'size',
+ gen(){const P=rp([7200,8500,9500,10500,7400]);return{q:`Design current for a ${P/1000} kW load at 230 V (pf 1)?`,a:r2(P/230),u:'A',w:['Ib = P ÷ U',`Ib = ${P} ÷ 230 = ${r2(P/230)} A`]}}},
+{g:'📐 Design',id:'3ph',n:'Three-phase power',f:'P = √3 × UL × IL × pf      IL = P ÷ (√3 × UL × pf)',sym:[['UL','Line voltage','400 V'],['IL','Line current','A'],['√3','1.732','–'],['pf','Power factor','–']],
+ use:'Three-phase motors, heaters and boards.',
+ ex:['A 15 kW three-phase heater (pf 1).','IL = 15000 ÷ (1.732 × 400)','IL = 21.7 A per phase'],
+ tip:'√3 × 400 = 692.8 – divide watts by 692.8 for pf 1.',mis:'Using 230 V with √3 – use the line voltage 400 V.',tool:'3ph',
+ gen(){const P=rp([11000,15000,18000,22000]),pf=rp([1,0.85,0.9]);return{q:`A ${P/1000} kW three-phase load at 400 V, pf ${pf}. Line current?`,a:r2(P/(1.732*400*pf)),u:'A',w:['IL = P ÷ (√3 × UL × pf)',`IL = ${P} ÷ (1.732 × 400 × ${pf}) = ${r2(P/(1.732*400*pf))} A`]}}},
+{g:'📐 Design',id:'iz',n:'The protection rule',f:'Ib ≤ In ≤ Iz',sym:[['Ib','Design current','A'],['In','Rated current of the device (MCB/RCBO/fuse)','A'],['Iz','Current-carrying capacity of the cable as installed','A']],
+ use:'The cable must carry more than the breaker lets through, and the breaker more than the load needs.',
+ ex:['Ib = 41.3 A.','Choose In = 45 A (next size up)','Cable must have Iz ≥ 45 A after correction factors'],
+ tip:'Load ≤ breaker ≤ cable – "the cable is the strongest link".',mis:'Choosing the cable for Ib instead of In.',tool:'mcb',
+ gen(){const ib=rp([13.2,19.5,27.4,36.1,41.3]),devs=[16,20,32,40,45,50],In=devs.find(d=>d>=ib);return{q:`Ib = ${ib} A. What is the smallest standard device rating In (from 16, 20, 32, 40, 45, 50 A)?`,a:In,u:'A',w:['In must be ≥ Ib',`Smallest rating ≥ ${ib} A is ${In} A`]}}},
+{g:'📐 Design',id:'cf',n:'Correction factors',f:'It ≥ In ÷ (Ca × Cg × Ci)',sym:[['It','Tabulated current needed from the cable tables','A'],['Ca','Ambient temperature factor','–'],['Cg','Grouping factor','–'],['Ci','Thermal insulation factor','–']],
+ use:'Hot rooms, bunched cables and insulation reduce what a cable can carry.',
+ ex:['In = 32 A, Cg = 0.8 (two circuits bunched), Ca = Ci = 1.','It ≥ 32 ÷ 0.8','It ≥ 40 A → pick a cable rated 40 A or more'],
+ tip:'Multiply the factors together first, then divide.',mis:'Multiplying In by the factors – you divide.',tool:'size',
+ gen(){const In=rp([20,32,40]),cg=rp([0.8,0.7,0.65]),ca=rp([1,0.94,0.87]);const t=In/(cg*ca);return{q:`In = ${In} A, Ca = ${ca}, Cg = ${cg}, Ci = 1. Minimum It?`,a:r2(t),u:'A',w:['It ≥ In ÷ (Ca × Cg × Ci)',`It ≥ ${In} ÷ (${ca} × ${cg}) = ${r2(t)} A`]}}},
+{g:'📐 Design',id:'vd',n:'Voltage drop',f:'VD = (mV/A/m × Ib × L) ÷ 1000',sym:[['VD','Voltage drop','V'],['mV/A/m','From Appendix 4 tables (e.g. 2.5 mm² T&E = 18)','mV/A/m'],['Ib','Design current','A'],['L','Length of run','m']],
+ use:'Check the voltage at the far end is high enough: 3% (6.9 V) lighting, 5% (11.5 V) other circuits.',
+ ex:['2.5 mm² T&E (18 mV/A/m), Ib = 20 A, 25 m.','VD = 18 × 20 × 25 ÷ 1000','VD = 9 V → under 11.5 V ✔'],
+ tip:'Divide by 1000 because the table is in MILLIvolts.',mis:'Forgetting ÷1000, or using the breaker rating instead of Ib.',tool:'vd',
+ gen(){const mv=rp([[18,'2.5'],[11,'4'],[7.3,'6'],[44,'1.0'],[29,'1.5']]),ib=rp([6,10,16,20]),L=rp([12,18,25,30]);const v=mv[0]*ib*L/1000;return{q:`${mv[1]} mm² T&E (${mv[0]} mV/A/m), Ib = ${ib} A, length ${L} m. Voltage drop?`,a:r2(v),u:'V',w:['VD = mV/A/m × Ib × L ÷ 1000',`VD = ${mv[0]} × ${ib} × ${L} ÷ 1000 = ${r2(v)} V`]}}},
+{g:'📐 Design',id:'vdp',n:'Voltage drop as a percentage',f:'VD% = VD ÷ 230 × 100',sym:[['VD','Voltage drop','V'],['230','Nominal voltage','V']],
+ use:'Compare with the 3% / 5% limits.',
+ ex:['VD = 9 V.','9 ÷ 230 × 100','= 3.9% → fine for power (5%), too much for lighting (3%)'],
+ tip:'3% of 230 = 6.9 V, 5% = 11.5 V – remember these two numbers.',mis:'Dividing by 240.',tool:'vd',
+ gen(){const v=rp([4.6,6.9,8.2,9,11.5]);return{q:`The voltage drop is ${v} V on 230 V. What percentage?`,a:r2(v/230*100),u:'%',w:['VD% = VD ÷ 230 × 100',`= ${v} ÷ 230 × 100 = ${r2(v/230*100)} %`]}}},
+{g:'🔁 Earth fault loop',id:'r12',n:'R1 + R2 from cable length',f:'R1+R2 = (mΩ/m × L) ÷ 1000 × 1.20',sym:[['R1+R2','Line + CPC resistance','Ω'],['mΩ/m','Per metre at 20 °C (2.5/1.5 = 19.51)','mΩ/m'],['L','Length','m'],['1.20','Multiplier to 70 °C working temperature','–']],
+ use:'Predict Zs before you install, or check your test readings make sense.',
+ ex:['2.5/1.5 T&E, 30 m.','19.51 × 30 ÷ 1000 = 0.585 Ω (at 20 °C)','× 1.20 = 0.70 Ω (at working temperature)'],
+ tip:'Measured R1+R2 on test is at room temperature – no × 1.2 when you compare a reading with the 80% rule.',mis:'Forgetting ÷1000 (milliohms).',tool:'r12',
+ gen(){const c=rp([[19.51,'2.5/1.5'],[30.2,'1.5/1.0'],[16.71,'4/1.5'],[10.49,'6/2.5']]),L=rp([10,15,20,30,40]);const v=c[0]*L/1000*1.2;return{q:`${c[1]} T&E (${c[0]} mΩ/m), ${L} m. R1+R2 at working temperature (× 1.20)?`,a:r2(v),u:'Ω',w:['R1+R2 = mΩ/m × L ÷ 1000 × 1.2',`= ${c[0]} × ${L} ÷ 1000 × 1.2 = ${r2(v)} Ω`]}}},
+{g:'🔁 Earth fault loop',id:'zs',n:'Earth fault loop impedance',f:'Zs = Ze + (R1 + R2)',sym:[['Zs','Total earth fault loop impedance','Ω'],['Ze','External loop impedance (supply side)','Ω'],['R1+R2','Line + CPC of the circuit','Ω']],
+ use:'Proves the breaker will trip fast enough on an earth fault.',
+ ex:['Ze = 0.35 Ω (TN-C-S typical), R1+R2 = 0.70 Ω.','Zs = 0.35 + 0.70','Zs = 1.05 Ω → B32 max 1.37 Ω ✔'],
+ tip:'Typical DNO maximum Ze: TN-C-S 0.35 Ω, TN-S 0.8 Ω.',mis:'Adding R1 only (forgetting R2).',tool:'zs',
+ gen(){const ze=rp([0.35,0.8,0.2,0.27]),r=rp([0.32,0.48,0.7,0.95]);return{q:`Ze = ${ze} Ω and R1+R2 = ${r} Ω. What is Zs?`,a:r2(ze+r),u:'Ω',w:['Zs = Ze + (R1 + R2)',`Zs = ${ze} + ${r} = ${r2(ze+r)} Ω`]}}},
+{g:'🔁 Earth fault loop',id:'zmax',n:'Maximum Zs for a breaker',f:'Zs(max) = (Cmin × U0) ÷ Ia      Ia: B = 5 × In · C = 10 × In · D = 20 × In',sym:[['Cmin','Minimum voltage factor','0.95'],['U0','Voltage to earth','230 V'],['Ia','Current that trips the breaker instantly','A']],
+ use:'Where Table 41.3 values come from – work out any MCB yourself.',
+ ex:['Type B 32 A.','Ia = 5 × 32 = 160 A','Zs max = 0.95 × 230 ÷ 160 = 1.37 Ω (matches Table 41.3)'],
+ tip:'Compare MEASURED Zs with 80% of the table value (GN3 rule of thumb) because cables are cold when tested.',mis:'Using 10× for a Type B.',tool:'zs',
+ gen(){const t=rp([['B',5],['C',10]]),In=rp([6,10,16,20,32,40]);const ia=t[1]*In,z=0.95*230/ia;return{q:`Maximum Zs for a Type ${t[0]} ${In} A MCB (Cmin 0.95, U0 230 V)?`,a:r2(z),u:'Ω',w:[`Ia = ${t[1]} × ${In} = ${ia} A`,`Zs = 0.95 × 230 ÷ ${ia} = ${r2(z)} Ω`]}}},
+{g:'🔁 Earth fault loop',id:'pfc',n:'Prospective fault current',f:'Ipf = U0 ÷ Zs   (or U0 ÷ Ze at the origin)',sym:[['Ipf','Prospective fault current','A or kA'],['U0','230 V','V'],['Z','Loop impedance','Ω']],
+ use:'Devices must have a breaking capacity above the PFC (e.g. 6 kA MCBs).',
+ ex:['Ze = 0.35 Ω.','Ipf = 230 ÷ 0.35','= 657 A = 0.66 kA'],
+ tip:'Record the higher of PSCC and PEFC on the certificate.',mis:'Forgetting to convert to kA (÷1000).',tool:'pfc',
+ gen(){const z=rp([0.2,0.25,0.35,0.5,0.8]);return{q:`Ze = ${z} Ω at the origin. Prospective fault current in amps?`,a:Math.round(230/z),u:'A',w:['Ipf = U0 ÷ Ze',`= 230 ÷ ${z} = ${Math.round(230/z)} A`]}}},
+{g:'🔁 Earth fault loop',id:'adia',n:'Adiabatic equation',f:'S = √(I² × t) ÷ k',sym:[['S','Minimum CPC size','mm²'],['I','Fault current (U0 ÷ Zs)','A'],['t','Disconnection time from the device curve','s'],['k','Factor for the material (copper PVC = 115)','–']],
+ use:'Proves the earth conductor survives a fault without overheating.',
+ ex:['I = 1000 A, t = 0.1 s, k = 115.','√(1000² × 0.1) = 316.2','S = 316.2 ÷ 115 = 2.75 mm² → 4 mm² CPC needed'],
+ tip:'Square the current first, times time, square-root, divide by k.',mis:'Square-rooting before multiplying by t.',tool:'adia',
+ gen(){const I=rp([500,800,1000,1200,1500]),t=rp([0.1,0.2,0.4]);const s=Math.sqrt(I*I*t)/115;return{q:`I = ${I} A, t = ${t} s, k = 115. Minimum CPC size S?`,a:r2(s),u:'mm²',w:['S = √(I² × t) ÷ k',`= √(${I}² × ${t}) ÷ 115 = ${r2(s)} mm²`]}}},
+{g:'🧪 Testing',id:'ring',n:'Ring final circuit test',f:'R1+R2 at each socket ≈ (r1 + r2) ÷ 4     L–N ≈ (r1 + rn) ÷ 4',sym:[['r1','End-to-end line resistance','Ω'],['rn','End-to-end neutral','Ω'],['r2','End-to-end CPC','Ω']],
+ use:'Step 2 and 3 of the ring test: cross-connect, then every socket should read about the same.',
+ ex:['r1 = 0.52 Ω, r2 = 0.86 Ω.','(0.52 + 0.86) ÷ 4','= 0.345 Ω at every socket'],
+ tip:'r1 ≈ rn. For 2.5/1.5 cable, r2 ≈ 1.67 × r1.',mis:'Dividing by 2 instead of 4.',tool:'ring',
+ gen(){const a=rp([0.4,0.52,0.6,0.75]);const b=r2(a*1.67);return{q:`Ring end-to-end: r1 = ${a} Ω, r2 = ${b} Ω. Expected R1+R2 at each socket?`,a:r2((a+b)/4,3),u:'Ω',w:['(r1 + r2) ÷ 4',`= (${a} + ${b}) ÷ 4 = ${r2((a+b)/4,3)} Ω`]}}},
+{g:'🧪 Testing',id:'ra',n:'TT earth electrode and RCD',f:'RA × IΔn ≤ 50 V   →   RA ≤ 50 ÷ IΔn',sym:[['RA','Electrode + protective conductor resistance','Ω'],['IΔn','RCD rated residual current','A'],['50 V','Touch voltage limit','V']],
+ use:'TT systems rely on the RCD – this checks the electrode is good enough.',
+ ex:['30 mA RCD.','RA ≤ 50 ÷ 0.03','RA ≤ 1667 Ω (but aim for 200 Ω or less – soil dries and freezes)'],
+ tip:'Change mA to A: 30 mA = 0.03, 100 mA = 0.1.',mis:'Using 30 instead of 0.03.',tool:'earth',
+ gen(){const i=rp([[30,0.03],[100,0.1],[300,0.3]]);return{q:`Maximum RA for a ${i[0]} mA RCD (50 V limit)?`,a:Math.round(50/i[1]),u:'Ω',w:['RA ≤ 50 ÷ IΔn',`= 50 ÷ ${i[1]} = ${Math.round(50/i[1])} Ω`]}}},
+{g:'🧪 Testing',id:'ir',n:'Insulation resistance in parallel',f:'1/Rt = 1/R1 + 1/R2 + …',sym:[['Rt','Total reading for several circuits','MΩ'],['R1, R2','Each circuit','MΩ']],
+ use:'Testing a whole board at once gives a LOWER reading than each circuit alone.',
+ ex:['Three circuits each 200 MΩ.','1/Rt = 3/200','Rt = 66.7 MΩ – still well above 1 MΩ'],
+ tip:'Minimum 1 MΩ at 500 V DC for 230/400 V circuits (Table 64).',mis:'Thinking a lower whole-board reading means a fault.',tool:'',
+ gen(){const r=rp([100,200,300,500]),n=rp([2,3,4,5]);return{q:`${n} circuits each read ${r} MΩ. Combined insulation resistance?`,a:r2(r/n,1),u:'MΩ',w:['Equal values: Rt = R ÷ n',`= ${r} ÷ ${n} = ${r2(r/n,1)} MΩ`]}}},
+{g:'🧪 Testing',id:'rt',n:'Resistance at temperature',f:'Rt = R20 × (1 + α × (t − 20))      α (copper) = 0.004',sym:[['Rt','Resistance at t °C','Ω'],['R20','Resistance at 20 °C','Ω'],['α','Temperature coefficient','per °C'],['t','Temperature','°C']],
+ use:'Explains the 1.20 multiplier: copper at 70 °C is about 20% higher than at 20 °C.',
+ ex:['R20 = 0.5 Ω, t = 70 °C.','Rt = 0.5 × (1 + 0.004 × 50)','= 0.5 × 1.2 = 0.6 Ω'],
+ tip:'Hot cable = more resistance = higher Zs.',mis:'Using t instead of (t − 20).',tool:'rt',
+ gen(){const R=rp([0.3,0.5,0.8,1.2]),t=rp([30,45,70]);const v=R*(1+0.004*(t-20));return{q:`R20 = ${R} Ω. Resistance at ${t} °C (α = 0.004)?`,a:r2(v,3),u:'Ω',w:['Rt = R20 × (1 + α(t − 20))',`= ${R} × (1 + 0.004 × ${t-20}) = ${r2(v,3)} Ω`]}}},
+{g:'🧪 Testing',id:'tx',n:'Transformer ratio',f:'Vp ÷ Vs = Np ÷ Ns',sym:[['Vp, Vs','Primary and secondary voltage','V'],['Np, Ns','Turns on each winding','turns']],
+ use:'Site transformers (110 V CTE), bell transformers, SELV supplies.',
+ ex:['230 V primary, 1000 turns; secondary 500 turns.','Vs = 230 × 500 ÷ 1000','Vs = 115 V'],
+ tip:'Fewer turns on the secondary = lower voltage (step-down).',mis:'Turning the ratio upside down.',tool:'',
+ gen(){const np=rp([1000,2000,2300]),ns=rp([100,200,500]);return{q:`Primary 230 V with ${np} turns, secondary ${ns} turns. Secondary voltage?`,a:r2(230*ns/np),u:'V',w:['Vs = Vp × Ns ÷ Np',`= 230 × ${ns} ÷ ${np} = ${r2(230*ns/np)} V`]}}}
+];
+let flg='all',flOpen=null,FT={};
+function learnV(){st.flearn=st.flearn||{};const L=st.flearn,done=FL.filter(f=>L[f.id]).length,groups=[...new Set(FL.map(f=>f.g))];
+ let x=`<section class="card"><h2>📐 Learn the formulas</h2><p class="help">Each card explains the formula, what every letter means, a worked example and a practice question with new numbers every time. Mark it learned when you can do it without looking.</p>
+  <div class="flbar"><i style="width:${done/FL.length*100}%"></i></div><p class="help"><b>${done}/${FL.length}</b> learned</p>
+  <div class="flseg"><button class="btn sm ${flg==='all'?'pri':''}" data-flg="all">All</button>${groups.map(g=>`<button class="btn sm ${flg===g?'pri':''}" data-flg="${g}">${g}</button>`).join('')}</div>
+  <button class="btn wide" data-topic="calc">🧮 Test me on formulas (10 questions)</button></section>`;
+ FL.filter(f=>flg==='all'||f.g===flg).forEach(f=>{const o=flOpen===f.id,t=FT[f.id];
+  x+=`<section class="card flc ${L[f.id]?'fldone':''}"><button class="flh" data-flo="${f.id}"><span><b>${L[f.id]?'✅ ':''}${esc(f.n)}</b><span class="sub">${esc(f.g)}</span></span><span>${o?'▴':'▾'}</span></button><div class="flf">${esc(f.f)}</div>
+  ${o?`<table class="flsym">${f.sym.map(([s,m,u])=>`<tr><td><b>${esc(s)}</b></td><td>${esc(m)}</td><td class="sub">${esc(u)}</td></tr>`).join('')}</table>
+  <p><b class="flk">When you use it:</b> ${esc(f.use)}</p>
+  <div class="flex"><b>Worked example</b><ol>${f.ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+  <p><b class="flk">💡 Memory tip:</b> ${esc(f.tip)}</p><p><b class="flk" style="color:#b91c1c">⚠️ Common mistake:</b> ${esc(f.mis)}</p>
+  <div class="fltry"><b>✏️ Try one</b>${t?`<p>${esc(t.q)}</p><div class="flrow"><input type="number" step="any" inputmode="decimal" id="fla-${f.id}" placeholder="Your answer${t.u?' ('+t.u+')':''}"><button class="btn pri" data-flchk="${f.id}">Check</button></div>${t.res?`<div class="fb ${t.res==='ok'?'ok':'no'}"><b>${t.res==='ok'?'Correct! ✔':'Not quite.'}</b> Answer: <b>${t.a} ${esc(t.u)}</b><br>${t.w.map(esc).join('<br>')}</div><button class="btn wide" data-flnew="${f.id}">🔁 New numbers</button>`:''}`:`<button class="btn wide" data-flnew="${f.id}">Give me a question</button>`}</div>
+  <div class="flrow">${f.tool?`<button class="btn" data-fltool="${f.tool}">🧰 Calculator</button>`:''}<button class="btn ${L[f.id]?'':'pri'}" data-fll="${f.id}">${L[f.id]?'↩ Not learned':'✔ Mark as learned'}</button></div>`:''}</section>`});
+ return x}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-flg],[data-flo],[data-flnew],[data-flchk],[data-fll],[data-fltool]');if(!b)return;e.stopImmediatePropagation();const d=b.dataset,y=scrollY;
+ if(d.flg){flg=d.flg;render();return}
+ if(d.flo){flOpen=flOpen===d.flo?null:d.flo;render();const el=b.closest('.flc');if(el&&flOpen){el.scrollIntoView({block:'start'});scrollBy(0,-64)}return}
+ if(d.flnew){const f=FL.find(x=>x.id===d.flnew);FT[f.id]=f.gen();render();scrollTo(0,y);return}
+ if(d.flchk){const t=FT[d.flchk],v=parseFloat(($('fla-'+d.flchk)||{}).value);if(!isFinite(v)){toast('Type a number');return}t.res=Math.abs(v-t.a)<=Math.max(0.02*Math.abs(t.a),0.011)?'ok':'no';render();scrollTo(0,y);return}
+ if(d.fll){st.flearn=st.flearn||{};if(st.flearn[d.fll])delete st.flearn[d.fll];else{st.flearn[d.fll]=1;toast('Learned ✔')}save();render();scrollTo(0,y);return}
+ if(d.fltool){prevTab='learn';tab='tools';TLS={sec:'calc',id:d.fltool};render();scrollTo(0,0);return}
+},true);
+
+const NAVB=[['home', '🏠', 'Home'], ['learn', '📐', 'Learn'], ['quiz', '📝', 'Quiz'], ['cards', '🃏', 'Flashcards'], ['more', '☰', 'More']],NAVT=NAVB.map(x=>x[0]),HUBO=[['learn', '📐', 'Learn formulas'], ['cards', '🃏', 'Flashcards'], ['prac', '🔧', 'Hands-on'], ['tools', '🧰', 'Tools'], ['stats', '📊', 'Scores'], ['share', '📤', 'Share']];let prevTab='home';
 function hubO(list,cls){return`<div class="hubo ${cls||''}" style="--hn:${Math.min(4,list.length)}">${list.map(([t,i,l])=>`<button class="hubt" data-tab="${t}"><span>${i}</span>${l}</button>`).join('')}</div>`}
 function moreV(){return`<section class="card"><h2>Where to?</h2>${hubO(HUBO)}</section>`}
-function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['tools', 'stats', 'share'].includes(h[0])),'sm')}</section>`}
+function quickV(){return`<section class="card qk"><h3>Go to</h3>${hubO(HUBO.filter(h=>['learn', 'prac', 'tools', 'stats'].includes(h[0])),'sm')}</section>`}
 function navR(){const cur=NAVT.includes(tab)?tab:'more';const m=document.getElementById('mnav');if(m)m.innerHTML=NAVB.map(([t,i,l])=>`<button data-tab="${t}" class="${cur===t?'on':''}"><span>${i}</span>${l}</button>`).join('');const bk=document.getElementById('backb');if(bk)bk.hidden=NAVT.includes(tab)}
 function render(){navR();_render0();if(tab==='home')document.getElementById('view').insertAdjacentHTML('afterbegin',quickV())}
 function _render0(){
- $('view').innerHTML=tab==='more'?moreV():tab==='home'?homeV().replace('</section>','</section>'+(typeof eoV==='function'?eoV():'')+(typeof srchV==='function'?srchV():'')):tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
+ $('view').innerHTML=tab==='more'?moreV():tab==='learn'?learnV():tab==='home'?homeV().replace('</section>','</section>'+(typeof eoV==='function'?eoV():'')+(typeof srchV==='function'?srchV():'')):tab==='quiz'?quizV():tab==='cards'?cardsV():tab==='stats'?statsV()+(typeof bakV==='function'?bakV():''):tab==='prac'?pracV():tab==='tools'?toolsV():shareV();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'home';render();scrollTo(0,0);return}
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
