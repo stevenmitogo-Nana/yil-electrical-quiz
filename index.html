@@ -806,7 +806,8 @@ function start(mode,topics,n,mins,opt){const qs=build(topics,n,opt);if(!qs.lengt
 function tick(){if(!S||S.done){clearInterval(timer);return}const left=S.mins*60-Math.floor((Date.now()-S.t0)/1000);const el=$('clock');if(el)el.textContent=fmt(left);if(left<=0){finish()}}
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function answer(k){const q=S.qs[S.i];if(S.mode==='practice'&&S.ans[S.i]!==null)return;if(S.ans[S.i]===null){if(!st.day||st.day.d!==today())st.day={d:today(),n:0};st.day.n++;save()}S.ans[S.i]=k;
- if(S.mode==='practice'){const ok=k===q.a;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}save()}render()}
+ if(q.id){st.seen=st.seen||{};st.seen[q.id]=1;st.rev=st.rev||{};const ok2=k===q.a,r=st.rev[q.id];if(!ok2)st.rev[q.id]={d:today(),l:0};else if(r){r.l++;r.d=today();if(r.l>=3)delete st.rev[q.id]}}
+ if(S.mode==='practice'){const ok=k===q.a;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}save()}else save();render()}
 function finish(){if(!S||S.done)return;S.done=true;clearInterval(timer);
  const by={};let right=0;S.qs.forEach((q,i)=>{const ok=S.ans[i]===q.a;if(ok)right++;(by[q.t]=by[q.t]||[0,0])[1]++;if(ok)by[q.t][0]++;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}});
  st.hist.unshift({d:new Date().toISOString(),mode:S.mode,label:S.label,n:S.qs.length,right,secs:Math.round((Date.now()-S.t0)/1000),by});st.hist=st.hist.slice(0,200);bumpStreak();save();tab='quiz';render()}
@@ -814,14 +815,21 @@ function finish(){if(!S||S.done)return;S.done=true;clearInterval(timer);
 // ---------- views ----------
 function topicStats(t){let r=0,n=0;st.hist.forEach(h=>{const b=h.by&&h.by[t];if(b){r+=b[0];n+=b[1]}});return n?Math.round(r/n*100):null}
 function daysTo(d){const a=new Date(today()+'T00:00'),b=new Date(d+'T00:00');return Math.round((b-a)/864e5)}
+
+const REVGAP=[1,3,7];
+function revDue(){const R=st.rev||{};return QB.filter(q=>{const r=R[q.id];return r&&daysTo(r.d)<=-REVGAP[Math.min(r.l,2)]})}
+function planV(){const ex=st.exam,dl=ex?daysTo(ex):null,seen=Object.keys(st.seen||{}).length,total=QB.length,left=Math.max(0,total-seen),due=revDue(),H=(st.hist||[]).slice(0,5),ready=H.length?Math.round(H.reduce((a,h)=>a+h.right/h.n,0)/H.length*100):null;
+ let plan='';if(dl>0){const per=Math.ceil(left/dl);plan=`<p class="help">📅 <b>${seen}</b> of ${total} questions seen. ${left?`To see them all before exam day: <b>${per} new a day</b>.`:'You’ve seen every question – keep reviewing mistakes.'}</p>${left&&per>(st.goal||20)?`<button class="btn wide" data-plan="${per}">Set my daily goal to ${per}</button>`:''}`}
+ return`<section class="card"><h2>🧭 My plan</h2>${plan}${ready!=null?`<p class="help">📈 Exam readiness: <b>${ready}%</b> (average of your last ${H.length} quiz${H.length===1?'':'zes'}) – ${ready>=80?'on track':ready>=60?'getting there – aim for 80%':'keep going – focus on your weak topics'}.</p>`:''}
+ <button class="btn wide ${due.length?'pri':''}" data-go="due" ${due.length?'':'disabled'}>🔁 Review due today (${due.length})</button><p class="help" style="margin-top:6px">Questions you get wrong come back after 1 day, then 3 days, then 7 days until they stick.</p></section>`}
 function goalV(){const g=st.goal||20,n=st.day&&st.day.d===today()?st.day.n:0,pc=Math.min(100,Math.round(n/g*100));const ex=st.exam,dl=ex?daysTo(ex):null;
  return`<section class="card"><h2>🎯 My exam &amp; daily goal</h2>
  ${ex?`<div class="cd"><b>${dl>0?dl:dl===0?'Today!':'Done'}</b><span>${dl>0?(dl===1?'day':'days')+' to your exam':dl===0?'Good luck – take the book!':'exam date has passed'}</span></div>`:'<p class="help">Add your exam date to see a countdown.</p>'}
- <div class="two"><label>Exam date<input type="date" id="exd" value="${ex||''}"></label><label>Daily goal<select id="gl">${[10,20,30,50,60].map(v=>`<option value="${v}" ${v===g?'selected':''}>${v} questions</option>`).join('')}</select></label></div>
+ <div class="two"><label>Exam date<input type="date" id="exd" value="${ex||''}"></label><label>Daily goal<select id="gl">${[...new Set([10,20,30,50,60,g])].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${v===g?'selected':''}>${v} questions</option>`).join('')}</select></label></div>
  <div class="gbar"><i style="width:${pc}%"></i></div><p class="help">${n>=g?`✅ Goal done today – ${n} answered. Nice work!`:`Today: ${n} of ${g} answered${dl>0&&ex?` · ${Math.max(0,g-n)} to go`:''}`}</p></section>`}
 function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(st.wrong).length;
  return`<section class="card hero"><div><div class="big">${st.streak.last===today()?'🔥 '+st.streak.n:st.streak.n?'🔥 '+st.streak.n:'👋'}</div><div class="sub">${st.streak.n?'day streak':'Start your first quiz'}</div></div><div><div class="big">${st.hist.length}</div><div class="sub">quizzes done</div></div><div><div class="big">${st.hist.length?Math.round(st.hist.slice(0,10).reduce((a,h)=>a+h.right/h.n,0)/Math.min(10,st.hist.length)*100)+'%':'–'}</div><div class="sub">last 10 average</div></div></section>
- ${goalV()}
+ ${goalV()}${planV()}
  <section class="card"><h2>🔧 Hands-on practice</h2><p class="help">Real jobs like on site: drag the conductors onto terminals, fit bonding clamps, place the tester probes, set the tester dial, put the steps in order and spot defects. Beginner, Intermediate or Expert.</p><button class="btn pri wide" data-pxgo="design">📐 Design a circuit (calculate → choose → connect)</button><button class="btn pri wide" data-pxgo="inst:ix">🖐️ Installation workbench (drag &amp; connect)</button><button class="btn pri wide" data-pxgo="test:ix">🖐️ Testing workbench (probes &amp; tester)</button><button class="btn wide" data-tab="prac">All hands-on jobs ➜</button></section>
  <section class="card"><h2>Quick start</h2>
  <button class="btn pri wide" data-go="daily">⚡ Daily 10 – mixed questions</button>
@@ -1108,6 +1116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'home';render();scrollTo(0,0);return}
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){if(b.dataset.tab==='quiz'&&!S){tab='home'}else tab=b.dataset.tab;render();return}
+ if(b.dataset.plan){st.goal=+b.dataset.plan;save();render();toast('Daily goal set to '+st.goal);return}
  if(b.dataset.star){st.saved=st.saved||{};const id=b.dataset.star;if(st.saved[id])delete st.saved[id];else st.saved[id]=1;save();const on=!!st.saved[id];b.textContent=on?'⭐ Saved':'☆ Save for later';b.classList.toggle('on',on);toast(on?'Saved – find it on Home under ⭐ Saved questions':'Removed from saved');return}
  if(b.dataset.topic){const t=b.dataset.topic;start('practice',[t],10,0,{label:TOPICS[t].n});return}
  if(b.dataset.ans!=null){answer(+b.dataset.ans);return}
@@ -1121,6 +1130,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='a4exam')start('exam',['bs'],60,120,{label:'BS 7671 A4 exam'});
  else if(g==='mock')start('exam',Object.keys(TOPICS).filter(k=>k!=='calc').concat('calc'),30,45,{label:'Mock exam'});
  else if(g==='mistakes')start('practice',[],50,0,{mistakes:true,label:'Mistakes'});
+  else if(g==='due'){const P=revDue();if(!P.length){toast('Nothing due – well done!');return}start('practice',[],50,0,{pool:P,saved:true,label:'Review due today'})}
   else if(g==='saved'){const P=QB.filter(q=>(st.saved||{})[q.id]);if(!P.length){toast('Tap ☆ on any question to save it here');return}start('practice',[],50,0,{pool:P,saved:true,label:'Saved questions'})}
  else if(g==='custom'){const sel=[...document.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);if(!sel.length){toast('Pick at least one topic');return}st.sel=sel;st.cn=+$('cn').value;st.cm=+$('cm').value;save();start(st.cm?'exam':'practice',sel,st.cn,st.cm,{label:'Custom test'})}
  else if(g==='next'){S.i++;render()}else if(g==='prev'){S.i--;render()}
