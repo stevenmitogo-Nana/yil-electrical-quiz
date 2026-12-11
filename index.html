@@ -692,6 +692,16 @@ Q('bs','A consumer unit in domestic premises should have an enclosure made of:',
 Q('bs','Under A4, Section 716 (DC power over ICT cabling, e.g. PoE) limits SELV and PELV in dry locations to:',['60 V ripple-free DC','120 V ripple-free DC','230 V AC','12 V AC'],'And 15 V ripple-free DC in all other locations.','Section 716');
 Q('bs','When was BS 7671:2018+A4:2026 published, and when was the previous version withdrawn?',['Published 15 April 2026; previous version withdrawn 15 October 2026','Published 1 January 2026; withdrawn 1 July 2026','Published July 2024; withdrawn January 2025','Published 2018; never withdrawn'],'A4 could be used immediately; BS 7671:2018+A2:2022+A3:2024 was withdrawn six months later.','A4 introduction');
 Q('fit','The current edition of IET Guidance Note 3 (Inspection & Testing) to match A4 is the:',['10th Edition (2026)','5th Edition (2008)','1st Edition (2026)','9th Edition (2010)'],'GN3 was updated alongside Amendment 4.','GN3');
+// ---------- extra questions 2026-12-11 ----------
+Q('fit','On a ring final circuit wired in 2.5/1.5 mm² cable, how does the end-to-end r2 compare with r1?',['About 1.67 times r1','About the same as r1','Half of r1','About 4 times r1'],'The 1.5 mm² CPC has 2.5 ÷ 1.5 ≈ 1.67 times the resistance of the 2.5 mm² line.','GN3 ring final circuit test');
+Q('fit','After cross-connecting line and CPC on a ring, the reading at each socket should be about:',['(r1 + r2) ÷ 4','r1 + r2','(r1 + r2) ÷ 2','r1 × r2'],'With the ends cross-connected, each socket reads roughly a quarter of r1 + r2 – this is also R1 + R2 for the circuit.','GN3 ring final circuit test');
+Q('fit','When measuring Ze at the origin, why is the main earthing conductor disconnected from the MET (with the supply isolated)?',['To remove parallel earth paths through bonding','To protect the meter','Because the regulations ban testing live','To measure the CPC'],'Bonding to gas/water pipes gives parallel paths that would make Ze read too low.','GN3 – measuring Ze');
+Q('fit','Typical maximum Ze values quoted by distributors are:',['TN-S 0.8 Ω, TN-C-S 0.35 Ω','TN-S 0.35 Ω, TN-C-S 0.8 Ω','TN-S 21 Ω, TN-C-S 0.8 Ω','Both 1.44 Ω'],'Distributors typically quote 0.8 Ω (TN-S) and 0.35 Ω (TN-C-S); TT supplies around 21 Ω excluding the electrode.','GN3 / ESQCR guidance');
+Q('iv','On a new installation, which test is normally done first?',['Continuity of protective conductors','RCD operation','Earth fault loop impedance','Prospective fault current'],'Dead tests come first, starting with continuity of protective conductors; live tests come after.','GN3 sequence of tests');
+Q('iv','How many signatures are needed on an Electrical Installation Certificate (multiple-signature form)?',['Three – design, construction, inspection & testing','One','Two – installer and client','Four including the client'],'Design, construction and inspection & testing are each signed for (one person may sign all on the single-signature form).','BS 7671 Appendix 6');
+Q('iv','What must accompany an Electrical Installation Certificate?',['Schedule of inspections and schedule of test results','A PAT report','A photograph of the CU','The DNO’s letter'],'An EIC is only valid with its schedules.','BS 7671 Appendix 6');
+Q('pi','For an owner-occupied home, GN3 recommends periodic inspection at least every:',['10 years (and at change of occupancy)','5 years','3 years','1 year'],'Domestic owner-occupied: 10 years or change of occupancy.','GN3 Table 3.2');
+Q('pat','Which part of in-service inspection finds most faults?',['The visual inspection','The insulation test','The earth continuity test','The load test'],'Damaged cables, plugs and casings are found by looking – always do a full visual check.','IET Code of Practice');
 TOPICS.bs.d='BS 7671:2018+A4:2026 (orange book) – all 8 Parts and Appendices';
 
 // Where to find each answer: book + Part/Chapter/Section path built from the question's reference
@@ -2041,6 +2051,27 @@ setTimeout(show,2500);
 
 
 
+
+
+<script id="awake-js">window.AWAKE_CFG={id:'quiz',where:function(){var h=[].slice.call(document.querySelectorAll('main h2,#view h2,h2')).filter(function(x){return /^(Where to\?|¿Adónde vamos\?|What would you like\?|¿Qué necesitas\?)$/.test(x.textContent.trim())})[0];return h?h.closest('section,.card'):null}};
+/* Keep screen on while the app is open (wake lock), off after 20 min idle */
+(function(){var C=window.AWAKE_CFG||{};if(!('wakeLock' in navigator))return;var K='awake-'+(C.id||'app'),wl=null,idle=0,t=0;
+function on(){try{return localStorage.getItem(K)!=='off'}catch(e){return true}}
+function es(){try{return!!(C.es&&C.es())}catch(e){return false}}
+async function req(){if(!on()||idle||document.visibilityState!=='visible')return;try{if(!wl||wl.released){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',function(){if(on()&&!idle&&document.visibilityState==='visible')setTimeout(req,500)})}}catch(e){}}
+async function rel(){if(wl){var w=wl;wl=null;try{await w.release()}catch(e){}}}
+function touch(){if(!on())return;idle=0;clearTimeout(t);t=setTimeout(function(){idle=1;rel()},20*60000);req()}
+['pointerdown','keydown'].forEach(function(ev){addEventListener(ev,function(){if(on()&&(idle||!wl||wl.released))touch()},{passive:true})});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')touch()});
+setTimeout(touch,400);
+function L(a,b){return es()?b:a}
+function place(){try{if(!C.where)return;var el=C.where();if(!el||el.querySelector('.awk'))return;var d=document.createElement('div');d.className='awk';d.style.cssText='display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid rgba(128,128,128,.3);border-radius:12px;font:14px system-ui,sans-serif';
+ d.innerHTML='<span style="font-size:20px">📱</span><span style="flex:1"><b>'+L('Keep screen on','Pantalla encendida')+'</b><br><span style="opacity:.75">'+(on()?L('On – the phone won’t lock while this app is open (off after 20 min without a tap).','Activado – el móvil no se bloquea con la app abierta (se apaga tras 20 min sin tocar).'):L('Off – the phone locks as normal.','Desactivado – el móvil se bloquea como siempre.'))+'</span></span><button type="button" style="min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer">'+(on()?L('Turn off','Desactivar'):L('Turn on','Activar'))+'</button>';
+ d.querySelector('button').addEventListener('click',function(e){e.stopPropagation();try{localStorage.setItem(K,on()?'off':'on')}catch(x){}if(on()){idle=0;touch()}else rel();d.remove();place()});el.appendChild(d)}catch(e){}}
+var pt=0;new MutationObserver(function(){clearTimeout(pt);pt=setTimeout(place,80)}).observe(document.body,{childList:true,subtree:true});setTimeout(place,500);
+})();
+</script>
+
 <script id="shop-js">window.SHOP={title:'Study books & kit',btn:'Shop: study books',color:'#b38600',where:function(){var h=[].slice.call(document.querySelectorAll('main h2,#view h2,h2')).filter(function(x){return /^(Where to\?|¿Adónde vamos\?|What would you like\?|¿Qué necesitas\?)$/.test(x.textContent.trim())})[0];return h?h.closest('section,.card'):null},search:['amazon','wob'],
 intro:'Make sure you get the edition your exam uses – check with your college or City & Guilds before buying.',
 groups:[['Books',null,[
@@ -2070,30 +2101,11 @@ function open(){var o=document.getElementById('shopov');if(o)o.remove();o=docume
 }
 window.shopOpen=open;
 function shut(){var o=document.getElementById('shopov');if(o){o.remove();document.body.style.overflow=''}}
-window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var sb=t.closest('.shopbtn');if(sb){e.stopPropagation();e.preventDefault();open();return}var o=document.getElementById('shopov');if(!o||!o.contains(t))return;if(t.closest('a.shopl'))return;e.stopPropagation();if(t===o||t.closest('[data-shop="close"]')){e.preventDefault();shut();return}var b=t.closest('[data-shopq]');if(b){e.preventDefault();var q=(document.getElementById('shopq').value||'').trim();if(!q){document.getElementById('shopq').focus();return}window.open(U[b.dataset.shopq][1]+encodeURIComponent(q),'_blank','noopener')}},true);
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var sb=t.closest('.shopbtn,.shopt');if(sb){e.stopPropagation();e.preventDefault();open();return}var o=document.getElementById('shopov');if(!o||!o.contains(t))return;if(t.closest('a.shopl'))return;e.stopPropagation();if(t===o||t.closest('[data-shop="close"]')){e.preventDefault();shut();return}var b=t.closest('[data-shopq]');if(b){e.preventDefault();var q=(document.getElementById('shopq').value||'').trim();if(!q){document.getElementById('shopq').focus();return}window.open(U[b.dataset.shopq][1]+encodeURIComponent(q),'_blank','noopener')}},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var o=document.getElementById('shopov');if(o){o.remove();document.body.style.overflow=''}}});
 function place(){try{var el=C.where();if(!el||el.querySelector('.shopbtn')||(el.nextElementSibling&&el.nextElementSibling.classList&&el.nextElementSibling.classList.contains('shopbtn')))return;var b=document.createElement('button');b.type='button';b.className='shopbtn'+(C.btnClass?' '+C.btnClass:'');b.textContent='🛒 '+L(C.btn||'Shop',C.btnEs);if(C.after)el.insertAdjacentElement('afterend',b);else el.appendChild(b)}catch(e){}}
-var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(place,60)}).observe(document.body,{childList:true,subtree:true});setTimeout(place,300);
-})();
-</script>
-
-
-<script id="awake-js">window.AWAKE_CFG={id:'quiz',where:function(){var h=[].slice.call(document.querySelectorAll('main h2,#view h2,h2')).filter(function(x){return /^(Where to\?|¿Adónde vamos\?|What would you like\?|¿Qué necesitas\?)$/.test(x.textContent.trim())})[0];return h?h.closest('section,.card'):null}};
-/* Keep screen on while the app is open (wake lock), off after 20 min idle */
-(function(){var C=window.AWAKE_CFG||{};if(!('wakeLock' in navigator))return;var K='awake-'+(C.id||'app'),wl=null,idle=0,t=0;
-function on(){try{return localStorage.getItem(K)!=='off'}catch(e){return true}}
-function es(){try{return!!(C.es&&C.es())}catch(e){return false}}
-async function req(){if(!on()||idle||document.visibilityState!=='visible')return;try{if(!wl||wl.released){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',function(){if(on()&&!idle&&document.visibilityState==='visible')setTimeout(req,500)})}}catch(e){}}
-async function rel(){if(wl){var w=wl;wl=null;try{await w.release()}catch(e){}}}
-function touch(){if(!on())return;idle=0;clearTimeout(t);t=setTimeout(function(){idle=1;rel()},20*60000);req()}
-['pointerdown','keydown'].forEach(function(ev){addEventListener(ev,function(){if(on()&&(idle||!wl||wl.released))touch()},{passive:true})});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')touch()});
-setTimeout(touch,400);
-function L(a,b){return es()?b:a}
-function place(){try{if(!C.where)return;var el=C.where();if(!el||el.querySelector('.awk'))return;var d=document.createElement('div');d.className='awk';d.style.cssText='display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid rgba(128,128,128,.3);border-radius:12px;font:14px system-ui,sans-serif';
- d.innerHTML='<span style="font-size:20px">📱</span><span style="flex:1"><b>'+L('Keep screen on','Pantalla encendida')+'</b><br><span style="opacity:.75">'+(on()?L('On – the phone won’t lock while this app is open (off after 20 min without a tap).','Activado – el móvil no se bloquea con la app abierta (se apaga tras 20 min sin tocar).'):L('Off – the phone locks as normal.','Desactivado – el móvil se bloquea como siempre.'))+'</span></span><button type="button" style="min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer">'+(on()?L('Turn off','Desactivar'):L('Turn on','Activar'))+'</button>';
- d.querySelector('button').addEventListener('click',function(e){e.stopPropagation();try{localStorage.setItem(K,on()?'off':'on')}catch(x){}if(on()){idle=0;touch()}else rel();d.remove();place()});el.appendChild(d)}catch(e){}}
-var pt=0;new MutationObserver(function(){clearTimeout(pt);pt=setTimeout(place,80)}).observe(document.body,{childList:true,subtree:true});setTimeout(place,500);
+function tiles(){try{[].forEach.call(document.querySelectorAll(C.tileSel||'.hubg,.hubo,.hubi,.tiles'),function(g){if(g.querySelector('.shopt'))return;var f=g.querySelector('button');if(!f)return;var b=document.createElement('button');b.type='button';b.className=f.className.replace(/\b(on|active|sel)\b/g,'')+' shopt';b.innerHTML='<span>🛒</span>'+esc(L('Shop','Tienda'));g.appendChild(b)})}catch(e){}}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){place();tiles()},60)}).observe(document.body,{childList:true,subtree:true});setTimeout(function(){place();tiles()},300);
 })();
 </script>
 </body></html>
