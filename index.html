@@ -105,6 +105,7 @@ nav button{font-size:13px!important;min-height:56px;justify-content:center;posit
 .flk{color:var(--c2,#b45309)}.flex{background:color-mix(in srgb,#22c55e 9%,var(--card));border-radius:10px;padding:10px 12px;margin:8px 0}.flex ol{margin:6px 0 0;padding-left:20px}
 .fltry{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.flrow{display:flex;gap:8px;margin-top:8px}.flrow input{flex:1;min-width:0;font:16px system-ui;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.flrow .btn{flex:1}
 .symq{display:block;width:100%;font:16px system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:10px 0 4px;background:var(--card);color:var(--ink)}.symh{font-size:15.5px;margin:14px 0 2px}
+.star{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:4px 12px;min-height:34px;font:600 13px system-ui,sans-serif;margin:0 0 8px;cursor:pointer}.star.on{color:#b38600;border-color:#e0b400;background:rgba(224,180,0,.1)}
 </style></head>
 <body><header><button id="backb" class="backb" hidden aria-label="Back">‹</button><img src="icon-192.png" alt=""><h1>YIL Quiz</h1></header>
 <main id="view"></main><nav id="mnav"></nav><div id="toast" role="status"></div>
@@ -827,7 +828,7 @@ function homeV(){const sel=st.sel||Object.keys(TOPICS);const wrongN=Object.keys(
  <button class="btn wide" data-go="mock">⏱️ Mock exam – 30 questions, 45 min</button>
  <button class="btn wide" data-go="a4exam">📕 BS 7671 A4 exam – 60 questions, 2 hours</button>
  <button class="btn wide" data-go="a4cards">🆕 Amendment 4 changes – flashcards (${QB.filter(q=>q.a4).length})</button>
- <button class="btn wide" data-go="mistakes" ${wrongN?'':'disabled'}>🔁 Review my mistakes (${wrongN})</button></section>
+ <button class="btn wide" data-go="mistakes" ${wrongN?'':'disabled'}>🔁 Review my mistakes (${wrongN})</button><button class="btn wide" data-go="saved">⭐ Saved questions (${Object.keys(st.saved||{}).length})</button></section>
  ${qodV()}
  <section class="card"><h2>📕 Practise by BS 7671 Part</h2><p class="help">Like the real exam layout – questions grouped by where the answer sits in the book.</p><div class="chips">${PARTS.map(([k,l])=>{const n=partPool(k).length;return`<button class="chip pbtn" data-part="${k}" ${n?'':'disabled'}><span>${esc(l)} <small>(${n})</small></span></button>`}).join('')}</div></section>
  <section class="card"><h2>Practise a topic</h2><p class="help">Tap a topic for 10 questions with instant answers and where to find it in the book.</p>
@@ -848,7 +849,7 @@ function quizV(){if(!S)return homeV();
  const q=S.qs[S.i],a=S.ans[S.i],show=S.mode==='practice'&&a!==null,last=S.i===S.qs.length-1;
  return`<div class="qbar"><span>${S.i+1} / ${S.qs.length}</span><span class="tg">${TOPICS[q.t].i} ${esc(TOPICS[q.t].n)}</span>${S.mins?`<span id="clock" class="clock">${fmt(S.mins*60-Math.floor((Date.now()-S.t0)/1000))}</span>`:''}</div>
  <div class="prog"><i style="width:${(S.i)/S.qs.length*100}%"></i></div>
- <section class="card"><p class="qn">${esc(q.q)}</p>
+ <section class="card"><p class="qn">${esc(q.q)}</p>${q.id?`<button class="star ${(st.saved||{})[q.id]?'on':''}" data-star="${q.id}">${(st.saved||{})[q.id]?'⭐ Saved':'☆ Save for later'}</button>`:''}
  <div class="opts">${q.o.map((o,k)=>`<button class="opt ${show?(k===q.a?'right':k===a?'wrong':''):(a===k?'picked':'')}" data-ans="${k}" ${show?'disabled':''}><span class="L">${'ABCD'[k]}</span>${esc(o)}</button>`).join('')}</div>
  ${show?`<div class="fb ${a===q.a?'ok':'no'}"><b>${a===q.a?'Correct!':'Not quite.'}</b> ${esc(q.e)}${whereHTML(q)}</div>`:''}</section>
  <div class="row nav"><button class="btn" data-go="prev" ${S.i?'':'disabled'}>← Back</button>${last?`<button class="btn pri" data-go="finish">${S.mode==='practice'?'See results':'Finish & mark'}</button>`:`<button class="btn pri" data-go="next">Next →</button>`}</div>
@@ -1107,6 +1108,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='backb'){tab=prevTab&&prevTab!==tab?prevTab:'home';render();scrollTo(0,0);return}
  if(b.dataset.tab&&!NAVT.includes(b.dataset.tab)&&NAVT.includes(tab))prevTab=tab;
  if(b.dataset.tab){if(b.dataset.tab==='quiz'&&!S){tab='home'}else tab=b.dataset.tab;render();return}
+ if(b.dataset.star){st.saved=st.saved||{};const id=b.dataset.star;if(st.saved[id])delete st.saved[id];else st.saved[id]=1;save();const on=!!st.saved[id];b.textContent=on?'⭐ Saved':'☆ Save for later';b.classList.toggle('on',on);toast(on?'Saved – find it on Home under ⭐ Saved questions':'Removed from saved');return}
  if(b.dataset.topic){const t=b.dataset.topic;start('practice',[t],10,0,{label:TOPICS[t].n});return}
  if(b.dataset.ans!=null){answer(+b.dataset.ans);return}
  if(b.dataset.jump!=null){S.i=+b.dataset.jump;render();return}
@@ -1119,6 +1121,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(g==='a4exam')start('exam',['bs'],60,120,{label:'BS 7671 A4 exam'});
  else if(g==='mock')start('exam',Object.keys(TOPICS).filter(k=>k!=='calc').concat('calc'),30,45,{label:'Mock exam'});
  else if(g==='mistakes')start('practice',[],50,0,{mistakes:true,label:'Mistakes'});
+  else if(g==='saved'){const P=QB.filter(q=>(st.saved||{})[q.id]);if(!P.length){toast('Tap ☆ on any question to save it here');return}start('practice',[],50,0,{pool:P,saved:true,label:'Saved questions'})}
  else if(g==='custom'){const sel=[...document.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);if(!sel.length){toast('Pick at least one topic');return}st.sel=sel;st.cn=+$('cn').value;st.cm=+$('cm').value;save();start(st.cm?'exam':'practice',sel,st.cn,st.cm,{label:'Custom test'})}
  else if(g==='next'){S.i++;render()}else if(g==='prev'){S.i--;render()}
  else if(g==='finish'){if(S.mode!=='practice'&&S.ans.some(a=>a==null)&&!confirmBox())return;finish()}
@@ -1177,7 +1180,7 @@ function eoV(){if(!EO)return'';const E=EO.st(),cur=EO.cur();
 // Wrap start(): only unlocked subjects can be quizzed
 const _eoStart=start;
 start=function(mode,topics,n,mins,opt){opt=opt||{};const E=EO.st();
- if(E.on&&!opt.mistakes){
+ if(E.on&&!opt.mistakes&&!opt.saved){
   if(opt.pool){if(!EO.open('bs')){toast(EO.lockMsg('bs'));return}opt=Object.assign({},opt,{pool:opt.pool.filter(q=>EO.open(q.t))})}
   else if(topics&&topics.length){const ok=topics.filter(t=>EO.open(t));if(!ok.length){toast(EO.lockMsg(topics[0]));return}if(ok.length<topics.length&&topics.length>1)toast('Only unlocked subjects are included 🔒');topics=ok}}
  return _eoStart(mode,topics,n,mins,opt)};
