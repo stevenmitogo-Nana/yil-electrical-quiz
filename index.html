@@ -2131,5 +2131,50 @@ function tiles(){try{if(!C.tile)return;var sc=C.where&&C.where();[].forEach.call
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){place();tiles()},60)}).observe(document.body,{childList:true,subtree:true});setTimeout(function(){place();tiles()},300);
 })();
 </script>
+<script id="obx">
+/* ===== Open-book exam mode: find the reference in the book, then answer ===== */
+HUBO.unshift(['obx','📖','Open-book exam']);
+let OB=null;const OBT=['bs','br','fit','iv','pi','pat'];
+function obNorm(x){return String(x||'').toLowerCase().replace(/regulations?|regs?\.?|table|appendix|section|chapter|part/g,m=>m[0]==='t'?'t':m[0]==='a'?'a':'').replace(/[^0-9a-z.]/g,' ')}
+function obMatch(mine,ref){if(!mine||!ref)return false;const tk=s=>(obNorm(s).match(/[ta]?\d+[a-z]?(?:\.\d+[a-z]*)*/g)||[]);const R=tk(ref),M=tk(mine);
+ return M.some(m=>R.some(r=>r===m||(m.length>=3&&(r.startsWith(m+'.')||m.startsWith(r+'.')))))}
+function obStart(t,n){const pool=shuffle(QB.filter(q=>q.t===t&&q.r)).slice(0,n).map(prep);if(!pool.length){toast('No questions');return}
+ OB={t,qs:pool,i:0,stage:'find',ans:Array(pool.length).fill(null),refs:Array(pool.length).fill(''),lt:Array(pool.length).fill(0),q0:Date.now(),t0:Date.now(),mins:Math.round(n*2),done:false};
+ clearInterval(obStart.iv);obStart.iv=setInterval(()=>{if(!OB||OB.done){clearInterval(obStart.iv);return}const l=OB.mins*60-Math.floor((Date.now()-OB.t0)/1000),c=$('obclk');if(c)c.textContent='⏱ '+fmt(l);if(l<=0)obFinish()},1000);tab='obx';render()}
+function obFinish(){if(!OB||OB.done)return;OB.done=true;clearInterval(obStart.iv);let right=0,refOK=0;
+ OB.qs.forEach((q,i)=>{const ok=OB.ans[i]===q.a;if(ok)right++;if(obMatch(OB.refs[i],q.r))refOK++;if(q.id){if(ok)delete st.wrong[q.id];else st.wrong[q.id]=1}});
+ OB.right=right;OB.refOK=refOK;OB.secs=Math.round((Date.now()-OB.t0)/1000);
+ st.obx=st.obx||[];st.obx.unshift({d:today(),t:OB.t,n:OB.qs.length,right,refOK,secs:OB.secs});st.obx=st.obx.slice(0,60);
+ st.hist.unshift({d:new Date().toISOString(),mode:'exam',label:'Open-book: '+TOPICS[OB.t].n,n:OB.qs.length,right,secs:OB.secs,by:{[OB.t]:[right,OB.qs.length]}});st.hist=st.hist.slice(0,200);bumpStreak();save();render()}
+function obxV(){
+ if(!OB){const H=st.obx||[];return`<section class="card"><h2>📖 Open-book exam practice</h2><p class="help">Just like the real thing: have your book open. For each question, first <b>find where the answer is</b> and type the regulation / table number, then choose the answer. You get 2 minutes per question. This trains you to find things fast – the real skill in an open-book exam.</p>
+ <p class="help">Tip: write the page number on the “Where to find it” box after each exam – the app remembers it for next time.</p></section>
+ ${OBT.map(t=>{const T=TOPICS[t],last=H.find(h=>h.t===t),cnt=QB.filter(q=>q.t===t&&q.r).length;return`<section class="card"><h3 style="margin:0">${T.i} ${esc(T.n)}</h3><p class="help" style="margin:4px 0">${esc(T.d)} · ${cnt} questions${last?` · Last: <b>${Math.round(last.right/last.n*100)}%</b>, found ${last.refOK}/${last.n} in the book`:''}</p>
+ <div class="row">${[10,20,30].filter(n=>n<=cnt).map(n=>`<button class="btn ${n===20?'pri':''}" data-obs="${t}" data-n="${n}">${n} Qs · ${n*2} min</button>`).join('')}</div></section>`}).join('')}`}
+ if(OB.done){const pc=Math.round(OB.right/OB.qs.length*100),rp=Math.round(OB.refOK/OB.qs.length*100);
+  return`<section class="card center"><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p><b>${OB.right} of ${OB.qs.length}</b> correct · ${fmt(OB.secs)}</p>
+  <p>📖 Found in the book: <b>${OB.refOK} of ${OB.qs.length}</b> (${rp}%)</p><p class="help">${pc>=80&&rp>=60?'Exam ready – you know where to look!':rp<50?'Practise finding things: learn the index and the main tables (41.3, 4D5, 54.7, 64…).':'Good – read the misses below and add page numbers.'}</p>
+  <div class="row"><button class="btn pri" data-obs="${OB.t}" data-n="${OB.qs.length}">Try again</button><button class="btn" data-obx="menu">Exams</button></div></section>
+  <section class="card"><h3>📋 Review</h3>${OB.qs.map((q,i)=>{const ok=OB.ans[i]===q.a,rf=obMatch(OB.refs[i],q.r);return`<div style="border-top:1px solid var(--line,#ddd);padding:10px 0"><p style="margin:0"><b>${ok?'✅':'❌'} ${i+1}. ${esc(q.q)}</b></p>
+  ${ok?'':`<p class="help" style="margin:4px 0">Your answer: ${OB.ans[i]==null?'–':esc(q.o[OB.ans[i]])} · Correct: <b>${esc(q.o[q.a])}</b></p>`}
+  <p class="help" style="margin:4px 0">${rf?'📖✅':'📖❌'} You looked in: <b>${esc(OB.refs[i]||'skipped')}</b> · Answer is in: <b>${esc(q.r)}</b>${OB.lt[i]?` · ${OB.lt[i]}s to find`:''}</p>${ok&&rf?'':whereHTML(q)}</div>`}).join('')}</section>`}
+ const q=OB.qs[OB.i],n=OB.qs.length,left=OB.mins*60-Math.floor((Date.now()-OB.t0)/1000);
+ const head=`<section class="card"><div class="row" style="justify-content:space-between"><b>${TOPICS[OB.t].i} Question ${OB.i+1} / ${n}</b><b id="obclk">⏱ ${fmt(left)}</b></div><div style="height:6px;border-radius:4px;background:#8883;margin:8px 0"><i style="display:block;height:100%;width:${OB.i/n*100}%;background:var(--pri,#2563eb);border-radius:4px"></i></div><h2 style="font-size:19px">${esc(q.q)}</h2>`;
+ if(OB.stage==='find')return head+`<p class="help">📖 <b>Step 1 – find it in the book.</b> Type the regulation, table or appendix where the answer is.</p>
+ <input id="obref" class="in" style="width:100%;font-size:18px;padding:12px" placeholder="e.g. 411.3.3 or Table 41.3" value="${esc(OB.refs[OB.i])}" autocomplete="off">
+ <div class="row" style="margin-top:10px"><button class="btn pri" data-obx="found">Found it → answer</button><button class="btn" data-obx="skipref">Skip</button></div></section>`;
+ return head+`<p class="help">📖 You looked in: <b>${esc(OB.refs[OB.i]||'–')}</b>. <b>Step 2 – choose the answer.</b></p>${q.o.map((o,k)=>`<button class="opt${OB.ans[OB.i]===k?' sel':''}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:12px;${OB.ans[OB.i]===k?'outline:3px solid var(--pri,#2563eb)':''}" data-oba="${k}">${esc(o)}</button>`).join('')}
+ <div class="row" style="margin-top:10px">${OB.i?'<button class="btn" data-obx="prev">← Back</button>':''}<button class="btn" data-obx="refind">📖 Change reference</button>${OB.i===n-1?'<button class="btn pri" data-obx="end">Finish exam</button>':''}</div></section>`}
+const _r0ob=_render0;_render0=function(){if(tab==='obx'){$('view').innerHTML=obxV();scrollTo(0,0);const r=$('obref');if(r)r.focus();return}_r0ob()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-obs],[data-obx],[data-oba]');if(!b)return;e.stopImmediatePropagation();const d=b.dataset;
+ if(d.obs){obStart(d.obs,+d.n);return}
+ if(d.oba!=null){OB.ans[OB.i]=+d.oba;save();if(OB.i<OB.qs.length-1){OB.i++;OB.stage=OB.ans[OB.i]==null?'find':'ans';OB.q0=Date.now()}render();return}
+ const a=d.obx;if(a==='menu'){OB=null;render()}
+ else if(a==='found'||a==='skipref'){const r=$('obref');OB.refs[OB.i]=a==='found'&&r?r.value.trim():'';if(!OB.lt[OB.i])OB.lt[OB.i]=Math.round((Date.now()-OB.q0)/1000);OB.stage='ans';render()}
+ else if(a==='refind'){OB.stage='find';render()}
+ else if(a==='prev'){OB.i--;OB.stage='ans';render()}
+ else if(a==='end'){if(OB.ans.some(x=>x==null)&&!confirm('Some questions are not answered. Finish anyway?'))return;obFinish()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='obref'){const b=document.querySelector('[data-obx=found]');if(b)b.click()}});
+</script>
 <script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
 </body></html>
