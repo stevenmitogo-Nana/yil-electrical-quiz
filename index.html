@@ -1879,7 +1879,7 @@ function ixInner(s){const X=ixSt(),L=PX.lvl;let h='';
   if(s.k==='calc')h+=(L==='i'?B('hint','💡 Formula'):'')+B('calc','✔ Check answer',1);
   if(s.k==='seq'){h+=B('undo','↶ Undo');if(L==='i')h+=B('hint','💡 Hint');if(L!=='b'&&X.sel.length===s.items.length)h+=B(L==='i'?'check':'done',L==='i'?'✔ Check':'✔ Done',1)}
   if(s.k==='spot'){if(L==='i')h+=B('hint','💡 Hint')+B('check','✔ Check',1);if(L==='e')h+=B('done','✔ Done',1)}
-  h+=B('show','👁️ Show answer');
+  if(s.k==='calc')h+=B('show',"👁️ Show answer – I don't know it");
   h+='</div>'}
  else h+=`<div class="fb ok">${s.read?`🖥️ <b>Tester shows: ${esc(s.read)}</b><br>`:''}${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div><button class="btn pri wide" data-pxnext="1">${PX.i+1<PX.sc.steps.length?'Next step ➜':'Finish job 🏁'}</button>`;
  return h}
@@ -2020,8 +2020,7 @@ function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=P
  h+=`<p class="qn">${esc(s.q)}</p>`;
  s.o.forEach((o,j)=>{let cls='opt';if(PX.picked!=null&&L!=='e'){if(j===s.a)cls+=' right';else if(j===PX.picked)cls+=' wrong'}else if(PX.picked===j)cls+=' picked';
   h+=`<button class="${cls}" data-pxans="${j}" ${PX.picked!=null?'disabled':''}><span class="L">${'ABCD'[j]}</span> ${esc(o)}</button>`});
- if(PX.picked==null)h+=`<button class="btn ghost wide" data-pxshow="1" style="margin-top:6px">👁️ Show answer (no marks for this step)</button>`;
- if(PX.picked!=null){if(L!=='e'||PX.shown===PX.i){const ok=PX.picked===s.a&&PX.shown!==PX.i;h+=`<div class="fb ${ok?'ok':'no'}">${PX.shown===PX.i?'👁️ Answer: <b>'+esc(s.o[s.a])+'</b>':ok?'✅ Correct':'❌ Not quite – correct answer: '+esc(s.o[s.a])}<br>${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div>`}
+  if(PX.picked!=null){if(L!=='e'||PX.shown===PX.i){const ok=PX.picked===s.a&&PX.shown!==PX.i;h+=`<div class="fb ${ok?'ok':'no'}">${PX.shown===PX.i?'👁️ Answer: <b>'+esc(s.o[s.a])+'</b>':ok?'✅ Correct':'❌ Not quite – correct answer: '+esc(s.o[s.a])}<br>${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div>`}
   h+=`<button class="btn pri wide" data-pxnext="1">${PX.i+1<n?'Next step ➜':'Finish job 🏁'}</button>`}
  h+=`</div><button class="btn" data-pxquit="1">✖ Leave this job</button>`;return h}
 function pracEnd(){const sc=PX.sc,n=sc.steps.length,sc0=PX.ans.reduce((a,x)=>a+x.pts,0),pc=Math.round(sc0/n*100);
