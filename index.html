@@ -1879,6 +1879,7 @@ function ixInner(s){const X=ixSt(),L=PX.lvl;let h='';
   if(s.k==='calc')h+=(L==='i'?B('hint','💡 Formula'):'')+B('calc','✔ Check answer',1);
   if(s.k==='seq'){h+=B('undo','↶ Undo');if(L==='i')h+=B('hint','💡 Hint');if(L!=='b'&&X.sel.length===s.items.length)h+=B(L==='i'?'check':'done',L==='i'?'✔ Check':'✔ Done',1)}
   if(s.k==='spot'){if(L==='i')h+=B('hint','💡 Hint')+B('check','✔ Check',1);if(L==='e')h+=B('done','✔ Done',1)}
+  h+=B('show','👁️ Show answer');
   h+='</div>'}
  else h+=`<div class="fb ok">${s.read?`🖥️ <b>Tester shows: ${esc(s.read)}</b><br>`:''}${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div><button class="btn pri wide" data-pxnext="1">${PX.i+1<PX.sc.steps.length?'Next step ➜':'Finish job 🏁'}</button>`;
  return h}
@@ -1903,6 +1904,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ixc],[data
  if(d.ixseq!=null){const i=+d.ixseq;X.hintSeq=null;if(L==='b'&&i!==X.sel.length){X.mis++;X.msg=`❌ Not yet – "${s.items[i]}" comes later. What has to happen first?`}else{X.sel.push(i);X.res=null;if(L==='b'&&X.sel.length===s.items.length)ixWin()}ixDraw();return}
  if(d.ixspot!=null){const i=+d.ixspot,P=s.P[i];X.hintSpot=null;if(X.res)X.res=null;if(L==='b'){if(!P.hit){X.mis++;X.msg='❌ Not this one: '+P.l}else if(!X.sel.includes(i)){X.sel.push(i);if(s.P.every((p,k)=>!p.hit||X.sel.includes(k)))ixWin()}}else{X.sel=X.sel.includes(i)?X.sel.filter(k=>k!==i):[...X.sel,i]}ixDraw();return}
  const c=d.ixc;
+ if(c==='show'){X.res=null;X.xy={};X.hintL=X.hintT=null;X.hintSeq=X.hintSpot=null;let extra='';
+  if(s.k==='wire'){const g=ixBest(s,{});X.pos={};s.sc.W.forEach(w=>{const v=g[w.id];X.pos[w.id]=v==null?null:(Array.isArray(v)?v[0]:v)})}
+  if(s.k==='seq'){X.sel=s.items.map((_,i)=>i)}
+  if(s.k==='spot'){X.sel=s.P.map((p,i)=>p.hit?i:-1).filter(i=>i>=0)}
+  if(s.k==='dial'){const i=DIAL.indexOf([].concat(s.a)[0]);X.dial=i>=0?i:null;extra=' Dial: '+[].concat(s.a)[0]+'.'}
+  if(s.k==='calc'){X.val=String(Math.round(s.ans*1000)/1000);extra=' Answer: '+f2(s.ans,3)+' '+s.u+'.'+(s.g?' Working: '+s.g:'')}
+  X.hintUsed=true;X.done=true;ixRec(0,false);PX.ans[PX.i].shown=true;X.msg='👁️ Answer shown – no marks for this step.'+extra;ixDraw();return}
  if(c==='reset'){X.pos={};X.xy={};X.res=null;X.hintL=X.hintT=null}
  if(c==='undo'){X.sel.pop();X.res=null}
  if(c==='hint'){X.hintUsed=true;
@@ -2012,12 +2020,13 @@ function pracV(){if(!PX)return pracHome();if(PX.done)return pracEnd();const sc=P
  h+=`<p class="qn">${esc(s.q)}</p>`;
  s.o.forEach((o,j)=>{let cls='opt';if(PX.picked!=null&&L!=='e'){if(j===s.a)cls+=' right';else if(j===PX.picked)cls+=' wrong'}else if(PX.picked===j)cls+=' picked';
   h+=`<button class="${cls}" data-pxans="${j}" ${PX.picked!=null?'disabled':''}><span class="L">${'ABCD'[j]}</span> ${esc(o)}</button>`});
- if(PX.picked!=null){if(L!=='e'){const ok=PX.picked===s.a;h+=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Correct':'❌ Not quite – correct answer: '+esc(s.o[s.a])}<br>${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div>`}
+ if(PX.picked==null)h+=`<button class="btn ghost wide" data-pxshow="1" style="margin-top:6px">👁️ Show answer (no marks for this step)</button>`;
+ if(PX.picked!=null){if(L!=='e'||PX.shown===PX.i){const ok=PX.picked===s.a&&PX.shown!==PX.i;h+=`<div class="fb ${ok?'ok':'no'}">${PX.shown===PX.i?'👁️ Answer: <b>'+esc(s.o[s.a])+'</b>':ok?'✅ Correct':'❌ Not quite – correct answer: '+esc(s.o[s.a])}<br>${esc(s.e)}<div class="ref">📖 ${esc(s.r)}</div></div>`}
   h+=`<button class="btn pri wide" data-pxnext="1">${PX.i+1<n?'Next step ➜':'Finish job 🏁'}</button>`}
  h+=`</div><button class="btn" data-pxquit="1">✖ Leave this job</button>`;return h}
 function pracEnd(){const sc=PX.sc,n=sc.steps.length,sc0=PX.ans.reduce((a,x)=>a+x.pts,0),pc=Math.round(sc0/n*100);
  let h=`<div class="card"><h2>🏁 Job complete</h2><p><b>${sc.i} ${esc(sc.t)}</b> – ${PLV[PX.lvl][0]} ${PLV[PX.lvl][1]}</p><div class="score ${pc>=80?'g':pc>=60?'a':'r'}">${pc}%</div><p class="help">${pc>=80?'Great work – try a harder level or a new job.':pc>=60?'Good – review the steps below and try again.':'Keep practising – use Beginner level to follow the guidance.'}</p></div><div class="card"><h3>Step review</h3>`;
- sc.steps.forEach((s,j)=>{const a=PX.ans[j];if(s.k){h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. 🖐️ ${esc(s.q)}</b><br>${a.ok?'✅ Activity done correctly':'❌ Activity not fully right'}${a.mis?` – ${a.mis} wrong move(s)`:''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`;return}h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. ${esc(s.q)}</b><br>Your answer: ${esc(s.o[a.pick])}${a.pts<1?'<br>Correct: <b>'+esc(s.o[s.a])+'</b>':''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`});
+ sc.steps.forEach((s,j)=>{const a=PX.ans[j];if(s.k){h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. 🖐️ ${esc(s.q)}</b><br>${a.shown?'👁️ Answer shown':a.ok?'✅ Activity done correctly':'❌ Activity not fully right'}${a.mis?` – ${a.mis} wrong move(s)`:''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`;return}h+=`<div style="margin:10px 0;padding:6px 10px;font-size:15px" class="rv ${a.pts===1?'ok':'no'}"><b>${j+1}. ${esc(s.q)}</b><br>${a.shown?'👁️ Answer shown':'Your answer: '+esc(s.o[a.pick])}${a.pts<1?'<br>Correct: <b>'+esc(s.o[s.a])+'</b>':''}${a.hint?' <i>(hint used)</i>':''}<br><small>🧭 ${esc(s.g)}</small><br><small>${esc(s.e)} 📖 ${esc(s.r)}</small></div>`});
  const nk=Object.keys(PX.notes||{}).filter(k=>PX.notes[k]&&String(PX.notes[k]).trim());if(nk.length)h+=`</div><div class="card"><h3>✍️ What you wrote down</h3>${nk.map(k=>{const st0=sc.steps[k];return`<div class="annrow"><b>${+k+1}. ${esc(st0.q)}</b><span>You wrote: <b>${esc(PX.notes[k])}</b></span><span class="help">Correct: ${esc(st0.o[st0.a])} → ${esc(annot(st0)||'')}</span></div>`}).join('')}`;
  h+=`</div><button class="btn pri wide" data-pxgo="${PX.mode}${PX.only?':ix':''}">🎲 New random job</button><button class="btn wide" data-pxagain="1">🔁 Same job, new numbers</button><button class="btn wide" data-pxquit="1">🔧 Hands-on menu</button>`;return h}
 function pracHome(){const p=pst();let h=`<div class="card"><h2>🔧 Hands-on practice</h2><p class="help">Work through real jobs step by step, like on site. Each job has new numbers every time and a random job is picked each time you start.</p>
@@ -2027,7 +2036,7 @@ function pracHome(){const p=pst();let h=`<div class="card"><h2>🔧 Hands-on pra
   <details><summary>Pick a specific job</summary>${list.map((f,k)=>{const s=f();const b=done.filter(x=>x.id===s.id).map(x=>x.pc);return`<button class="btn wide" style="text-align:left" data-pxpick="${m}:${k}">${s.i} ${esc(s.t)}${b.length?` <small>(best ${Math.max(...b)}%)</small>`:''}</button>`}).join('')}</details></div>`});
  if(p.hist.length)h+=`<div class="card"><h3>Recent jobs</h3>${p.hist.slice(0,8).map(x=>`<div class="rv ${x.pc>=80?'ok':'no'}">${x.d} · ${PLV[x.lvl][0]} ${esc(x.t)} – <b>${x.pc}%</b></div>`).join('')}</div>`;
  return h}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pxgo],[data-pxpick],[data-pxlvl],[data-pxans],[data-pxhint],[data-pxnext],[data-pxquit],[data-pxagain]');if(!b)return;e.stopPropagation();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pxgo],[data-pxpick],[data-pxlvl],[data-pxans],[data-pxhint],[data-pxshow],[data-pxnext],[data-pxquit],[data-pxagain]');if(!b)return;e.stopPropagation();const d=b.dataset;
  if(d.pxlvl){pst().lvl=d.pxlvl;save();render();return}
  if(d.pxgo){PX=null;const[m,o]=d.pxgo.split(':');pxStart(m,null,o==='ix');return}
  if(d.pxpick){const[m,k]=d.pxpick.split(':');pxStart(m,+k);return}
@@ -2035,10 +2044,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pxgo],[dat
  if(d.pxquit){PX=null;render();return}
  if(!PX)return;
  if(d.pxhint){PX.hint=true;render();return}
+ if(d.pxshow&&PX.picked==null){const s=PX.sc.steps[PX.i];PX.picked=s.a;PX.shown=PX.i;PX.ans[PX.i]={pick:s.a,hint:true,pts:0,shown:true};render();return}
  if(d.pxans!=null&&PX.picked==null){PX.picked=+d.pxans;const s=PX.sc.steps[PX.i];PX.ans[PX.i]={pick:PX.picked,hint:PX.hint,pts:PX.picked===s.a?(PX.hint?0.5:1):0};if(PX.lvl==='e'){nextStep();return}render();return}
  if(d.pxnext){nextStep();return}
 },true);
-function nextStep(){PX.i++;PX.picked=null;PX.hint=false;PX.ix=null;if(PX.i>=PX.sc.steps.length){PX.done=true;const n=PX.sc.steps.length,pc=Math.round(PX.ans.reduce((a,x)=>a+x.pts,0)/n*100);const p=pst();p.hist.unshift({d:today(),mode:PX.mode,id:PX.sc.id,t:PX.sc.t,lvl:PX.lvl,pc});p.hist=p.hist.slice(0,100);save()}render();scrollTo(0,0)}
+function nextStep(){PX.i++;PX.picked=null;PX.shown=null;PX.hint=false;PX.ix=null;if(PX.i>=PX.sc.steps.length){PX.done=true;const n=PX.sc.steps.length,pc=Math.round(PX.ans.reduce((a,x)=>a+x.pts,0)/n*100);const p=pst();p.hist.unshift({d:today(),mode:PX.mode,id:PX.sc.id,t:PX.sc.t,lvl:PX.lvl,pc});p.hist=p.hist.slice(0,100);save()}render();scrollTo(0,0)}
 
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pxnote!=null&&PX){PX.notes=PX.notes||{};PX.notes[t.dataset.pxnote]=t.value;save()}});
 </script>
