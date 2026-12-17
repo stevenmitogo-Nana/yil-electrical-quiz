@@ -2176,6 +2176,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-obs],[data
  else if(a==='end'){if(OB.ans.some(x=>x==null)&&!confirm('Some questions are not answered. Finish anyway?'))return;obFinish()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='obref'){const b=document.querySelector('[data-obx=found]');if(b)b.click()}});
 </script>
+<script id="iet2">
+/* ---------- Extras: pinned tools, tool search, related tools, full exam, auto-advance, tick-all ---------- */
+(()=>{
+const ALLT=()=>[['calc',TLC],['ref',TLR],['util',TLU]].flatMap(([s,L])=>L.map(t=>({s,t})));
+const find=id=>ALLT().find(x=>x.t.id===id);
+const REL={zsv:['zs','pfc'],cap:['size','vd'],cf:['size'],vdr:['vd'],res:['r12','rt','ring'],eb:['earth','adia'],sl:['ip'],ipr:['ip'],rcd:['mcb'],dt:['zs','disc'],ir:['dead'],form:['ohm','pfcr'],
+ zs:['zsv','dt'],pfc:['zsv'],size:['cap','cf'],vd:['vdr'],r12:['res','ring'],rt:['res'],adia:['eb'],earth:['eb'],mcb:['rcd','disc'],ip:['ipr','sl'],ohm:['form'],ring:['r12','dead'],dead:['ir','ring'],codes:['cert'],cert:['codes','vis']};
+const tile=x=>`<button class="tile" data-tlgo="${x.s}|${x.t.id}"><span class="ti">${x.t.i}</span><b>${esc(x.t.n)}</b><span class="sub">${x.s==='calc'?'Calculator':x.s==='ref'?'Reference':'Utility'}</span></button>`;
+const pins=()=>st.pin=st.pin||[];
+const _tv=toolsV;
+toolsV=function(){let h=_tv();
+ if(!TLS.id){const P=pins().map(find).filter(Boolean);
+  h=h.replace('<div class="tgrid">',`<input id="tsrch" type="search" placeholder="🔎 Search all tools, e.g. Zs, RCD, bathroom" autocomplete="off" style="width:100%;margin:4px 0 10px"><div id="tres"></div>${P.length?`<h3 style="margin:6px 0">⭐ Pinned</h3><div class="tgrid">${P.map(tile).join('')}</div><h3 style="margin:12px 0 6px">All</h3>`:''}<div class="tgrid">`)}
+ else{const on=pins().includes(TLS.id),R=(REL[TLS.id]||[]).map(find).filter(Boolean);
+  h=h.replace('</h2>',`</h2><button class="btn ghost" data-tpin="${TLS.id}" style="margin:-4px 0 8px">${on?'⭐ Pinned – tap to unpin':'☆ Pin to the top'}</button>`);
+  if(R.length)h+=`<section class="card"><h3>🔗 Related</h3><div class="tgrid">${R.map(tile).join('')}</div></section>`}
+ return h};
+document.addEventListener('input',e=>{if(e.target.id!=='tsrch')return;const q=e.target.value.trim().toLowerCase(),o=document.getElementById('tres');if(!o)return;
+ if(q.length<2){o.innerHTML='';return}const R=ALLT().filter(x=>(x.t.n+' '+(x.t.ref||'')).toLowerCase().includes(q));
+ o.innerHTML=R.length?`<div class="tgrid" style="margin-bottom:10px">${R.slice(0,12).map(tile).join('')}</div>`:'<p class="help">No tool found – try Search questions on Home.</p>'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tlgo],[data-tpin],[data-chkall],[data-go="full"],[data-aadv]');if(!b)return;
+ if(b.dataset.tlgo){const [s,id]=b.dataset.tlgo.split('|');TLS.sec=s;TLS.id=id;tab='tools';render();scrollTo(0,0)}
+ else if(b.dataset.tpin){const P=pins(),j=P.indexOf(b.dataset.tpin);j>=0?P.splice(j,1):P.push(b.dataset.tpin);save();render();toast(j>=0?'Unpinned':'Pinned to the top of Tools')}
+ else if(b.dataset.chkall){const k=b.dataset.chkall,n=+b.dataset.n;st.chk=st.chk||{};st.chk[k]={};for(let j=0;j<n;j++)st.chk[k][j]=true;save();render()}
+ else if(b.dataset.go==='full'){e.stopImmediatePropagation();start('exam',Object.keys(TOPICS).filter(k=>k!=='calc').concat('calc'),60,120,{label:'Full exam'})}
+ else if(b.dataset.aadv!=null){st.autoAdv=!st.autoAdv;save();render();toast(st.autoAdv?'Auto-advance on':'Auto-advance off')}},true);
+// ✓ Tick all on every checklist
+const _ck=tlChk;tlChk=function(k,items,help){return _ck(k,items,help).replace('<button class="btn ghost wide" data-tla="chkclr"',`<button class="btn wide" data-chkall="${k}" data-n="${items.length}">✓ Tick all</button><button class="btn ghost wide" data-tla="chkclr"`)};
+// ⏩ auto-advance: exam – straight to the next question; practice – after a right answer (stays on wrong ones so you can read why)
+const _an=answer;answer=function(k){_an(k);if(!st.autoAdv||!S||!S.qs)return;const i=S.i,q=S.qs[i];if(i>=S.qs.length-1)return;
+ if(S.mode==='practice'&&k!==q.a)return;setTimeout(()=>{if(S&&S.i===i&&tab==='quiz'){S.i++;render()}},S.mode==='practice'?1200:350)};
+// Home: full-length exam + auto-advance switch under the mock exam button
+const _hv=homeV;homeV=function(){return _hv().replace(/(<button class="btn wide" data-go="mock">[^<]*<\/button>)/,`$1<button class="btn wide" data-go="full">📝 Full mixed exam – all topics, 60 questions, 2 hours</button><button class="btn ghost wide" data-aadv="1">${st.autoAdv?'⏩ Auto-advance: ON':'⏩ Auto-advance: OFF'}</button>`)};
+})();
+</script>
 <script id="hdshop">window.HDSHOP_IN='header';
 /* 🛒 shop icon in the top bar, on every screen */
 (function(){if(!window.SHOP)return;var css=document.createElement('style');css.textContent='.hdshop{width:40px;height:40px;min-width:40px;border-radius:50%;border:0;background:rgba(128,128,128,.2);color:inherit;font-size:20px;line-height:40px;padding:0;margin-left:8px;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}';document.head.appendChild(css);
